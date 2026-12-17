@@ -1,0 +1,86 @@
+<section class="auth-card">
+  <div class="auth-card__header">
+    <h1>Crear cuenta</h1>
+    <p>Regístrate para reservar espacios por horas o publicar tus propios locales.</p>
+  </div>
+
+  <div *ngIf="errors.length > 0" class="auth-alert" role="alert">
+    <ul>
+      <li *ngFor="let msg of errors">{{ msg }}</li>
+    </ul>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+    <div class="auth-grid-2">
+      <div class="auth-field">
+        <label for="reg-nombre">Nombre</label>
+        <input
+          id="reg-nombre"
+          name="nombre"
+          type="text"
+          [(ngModel)]="model.nombre"
+          placeholder="Ej. Ana"
+          required
+        />
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-apellido">Apellido</label>
+        <input
+          id="reg-apellido"
+          name="apellido"
+          type="text"
+          [(ngModel)]="model.apellido"
+          placeholder="Ej. Quispe"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="auth-field">
+      <label for="reg-correo">Correo electrónico</label>
+      <input
+        id="reg-correo"
+        name="correo"
+        type="email"
+        [(ngModel)]="model.correo"
+        placeholder="ana@ejemplo.com"
+        autocomplete="email"
+        required
+      />
+    </div>
+
+    <div class="auth-field">
+      <label for="reg-telefono">Teléfono (opcional)</label>
+      <input
+        id="reg-telefono"
+        name="telefono"
+        type="tel"
+        [(ngModel)]="model.telefono"
+        placeholder="999 888 777"
+      />
+    </div>
+
+    <div class="auth-field">
+      <label for="reg-contrasena">Contraseña</label>
+      <input
+        id="reg-contrasena"
+        name="contrasena"
+        type="password"
+        [(ngModel)]="model.contrasena"
+        placeholder="Crea una contraseña"
+        autocomplete="new-password"
+        required
+      />
+    </div>
+
+    <button type="submit" class="auth-submit" [disabled]="loading">
+      {{ loading ? 'Registrando...' : 'Registrarme' }}
+    </button>
+  </form>
+
+  <p class="auth-card__footer">
+    ¿Ya tienes una cuenta?
+    <a routerLink="/login">Inicia sesión</a>
+  </p>
+</section>

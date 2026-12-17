@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: EvenLoc API
+  version: 1.0.0
+  description: API de locales, reservas, pagos y reseñas.
+servers:
+  - url: http://localhost:8080
+paths:
+  /usuario/registrar:
+    $ref: ./paths/usuarios-y-sesion/post-registrar-usuario.yaml
+  /usuario/login:
+    $ref: ./paths/usuarios-y-sesion/post-iniciar-sesion.yaml
+  /usuario/perfil:
+    $ref: ./paths/usuarios-y-sesion/get-obtener-perfil.yaml
+  /local/publico/buscar:
+    $ref: ./paths/locales/get-buscar-locales-publicos.yaml
+  /local/publico/{idLocal}:
+    $ref: ./paths/locales/get-ver-local-publico.yaml
+  /local/publico/{idLocal}/disponibilidad:
+    $ref: ./paths/locales/get-consultar-disponibilidad.yaml
+  /local/publicar:
+    $ref: ./paths/locales/post-publicar-local.yaml
+  /propietario/local:
+    $ref: ./paths/locales/get-listar-mis-locales.yaml
+  /propietario/local/{idLocal}:
+    $ref: ./paths/locales/put-actualizar-local.yaml
+  /propietario/local/{idLocal}/pausar:
+    $ref: ./paths/locales/patch-pausar-local.yaml
+  /propietario/local/{idLocal}/reactivar:
+    $ref: ./paths/locales/patch-reactivar-local.yaml
+  /admin/local/pendientes:
+    $ref: ./paths/locales/get-listar-locales-pendientes.yaml
+  /admin/local/{idLocal}/aprobar:
+    $ref: ./paths/locales/patch-aprobar-local.yaml
+  /admin/local/{idLocal}/rechazar:
+    $ref: ./paths/locales/patch-rechazar-local.yaml
+  /local/publico/mas-reservados:
+    $ref: ./paths/locales/get-locales-mas-reservados.yaml
+  /servicio/publico/listar:
+    $ref: ./paths/servicios/get-listar-servicios-publicos.yaml
+  /admin/servicio:
+    $ref: ./paths/servicios/post-crear-servicio.yaml
+  /admin/servicio/{idServicio}:
+    $ref: ./paths/servicios/put-actualizar-servicio.yaml
+  /propietario/imagen:
+    $ref: ./paths/imagenes-y-bloqueos/post-agregar-imagen.yaml
+  /propietario/imagen/archivos:
+    $ref: ./paths/imagenes-y-bloqueos/post-subir-fotos-del-local.yaml
+  /local/publico/imagen/{idImagenLocal}:
+    $ref: ./paths/imagenes-y-bloqueos/get-ver-archivo-de-imagen.yaml
+  /propietario/imagen/{idImagenLocal}:
+    $ref: ./paths/imagenes-y-bloqueos/delete-eliminar-imagen.yaml
+  /propietario/bloqueo:
+    $ref: ./paths/imagenes-y-bloqueos/post-crear-bloqueo.yaml
+  /propietario/bloqueo/local/{idLocal}:
+    $ref: ./paths/imagenes-y-bloqueos/get-listar-bloqueos.yaml
+  /propietario/bloqueo/{idBloqueoHorario}:
+    $ref: ./paths/imagenes-y-bloqueos/delete-eliminar-bloqueo.yaml
+  /reserva:
+    $ref: ./paths/reservas/post-crear-reserva.yaml
+  /reserva/mis-reservas:
+    $ref: ./paths/reservas/get-listar-mis-reservas.yaml
+  /reserva/{idReserva}/cancelar:
+    $ref: ./paths/reservas/patch-cancelar-reserva.yaml
+  /propietario/reserva:
+    $ref: ./paths/reservas/get-listar-reservas-recibidas.yaml
+  /propietario/reserva/{idReserva}/aceptar:
+    $ref: ./paths/reservas/patch-aceptar-reserva.yaml
+  /propietario/reserva/{idReserva}/rechazar:
+    $ref: ./paths/reservas/patch-rechazar-reserva.yaml
+  /pago:
+    $ref: ./paths/pagos/post-registrar-pago.yaml
+  /pago/reserva/{idReserva}:
+    $ref: ./paths/pagos/get-listar-pagos-de-una-reserva.yaml
+  /admin/pago/pendientes:
+    $ref: ./paths/pagos/get-listar-pagos-pendientes.yaml
+  /admin/pago/{idPago}/aprobar:
+    $ref: ./paths/pagos/patch-aprobar-pago.yaml
+  /admin/pago/{idPago}/rechazar:
+    $ref: ./paths/pagos/patch-rechazar-pago.yaml
+  /local/publico/{idLocal}/resenas:
+    $ref: ./paths/resenas/get-listar-resenas-publicas.yaml
+  /resena:
+    $ref: ./paths/resenas/post-crear-resena.yaml
+  /propietario/resena/{idResena}/responder:
+    $ref: ./paths/resenas/patch-responder-resena.yaml
+  /admin/resena/{idResena}/visibilidad:
+    $ref: ./paths/resenas/patch-cambiar-visibilidad.yaml
+  /usuario/solicitud-propietario:
+    $ref: ./paths/solicitudes-de-propietario/usuario-solicitud-propietario.yaml
+  /admin/solicitudes-propietario:
+    $ref: ./paths/solicitudes-de-propietario/get-listar-solicitudes-de-propietario.yaml
+  /admin/solicitudes-propietario/{idUsuario}:
+    $ref: ./paths/solicitudes-de-propietario/patch-revisar-solicitud-de-propietario.yaml
+components:
+  schemas:
+    RequestLocal:
+      $ref: ./schemas.yaml#/RequestLocal
+    Botella:
+      $ref: ./schemas.yaml#/Botella
+    FichaServicio:
+      $ref: ./schemas.yaml#/FichaServicio
+    ResponseImagenLocal:
+      $ref: ./schemas.yaml#/ResponseImagenLocal
+    ResponseLocal:
+      $ref: ./schemas.yaml#/ResponseLocal
+    ResponseServicio:
+      $ref: ./schemas.yaml#/ResponseServicio
+    Seccion:
+      $ref: ./schemas.yaml#/Seccion
+    RequestServicio:
+      $ref: ./schemas.yaml#/RequestServicio
+    RequestSolicitudPropietario:
+      $ref: ./schemas.yaml#/RequestSolicitudPropietario
+    ResponseSolicitudPropietario:
+      $ref: ./schemas.yaml#/ResponseSolicitudPropietario
+    RequestUsuario:
+      $ref: ./schemas.yaml#/RequestUsuario
+    ResponseUsuario:
+      $ref: ./schemas.yaml#/ResponseUsuario
+    RequestLogin:
+      $ref: ./schemas.yaml#/RequestLogin
+    ResponseLogin:
+      $ref: ./schemas.yaml#/ResponseLogin
+    RequestReserva:
+      $ref: ./schemas.yaml#/RequestReserva
+    ResponseReserva:
+      $ref: ./schemas.yaml#/ResponseReserva
+    RequestResena:
+      $ref: ./schemas.yaml#/RequestResena
+    ResponseResena:
+      $ref: ./schemas.yaml#/ResponseResena
+    RequestImagenLocal:
+      $ref: ./schemas.yaml#/RequestImagenLocal
+    RequestBloqueoHorario:
+      $ref: ./schemas.yaml#/RequestBloqueoHorario
+    ResponseBloqueoHorario:
+      $ref: ./schemas.yaml#/ResponseBloqueoHorario
+    RequestPago:
+      $ref: ./schemas.yaml#/RequestPago
+    ResponsePago:
+      $ref: ./schemas.yaml#/ResponsePago
+    RequestRevisionPropietario:
+      $ref: ./schemas.yaml#/RequestRevisionPropietario
+    HorarioOcupado:
+      $ref: ./schemas.yaml#/HorarioOcupado
+    LocalPopular:
+      $ref: ./schemas.yaml#/LocalPopular
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,31 @@
+put:
+  tags:
+    - servicio-controller
+  operationId: updateServiceAdmin
+  parameters:
+    - name: idServicio
+      in: path
+      required: true
+      schema:
+        type: string
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestServicio
+    required: true
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseServicio
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Actualizar servicio
+  security:
+    - bearerAuth: []
+  description: Requiere el rol ADMINISTRADOR.

@@ -1,0 +1,21 @@
+delete:
+  tags:
+    - imagen-local-controller
+  operationId: deleteLocalImage
+  parameters:
+    - name: idImagenLocal
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    '204':
+      description: No Content
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Eliminar imagen
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

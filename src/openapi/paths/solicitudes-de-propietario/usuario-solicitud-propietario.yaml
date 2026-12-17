@@ -1,0 +1,42 @@
+get:
+  tags:
+    - solicitud-propietario-controller
+  operationId: getOwnerApplication
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseSolicitudPropietario
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Consultar mi solicitud de propietario
+  security:
+    - bearerAuth: []
+post:
+  tags:
+    - solicitud-propietario-controller
+  operationId: requestOwnerAccess
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestSolicitudPropietario
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseSolicitudPropietario
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Enviar solicitud de propietario
+  security:
+    - bearerAuth: []

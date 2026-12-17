@@ -1,0 +1,25 @@
+.adm-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+.adm-shell__body {
+  display: flex;
+  flex: 1;
+}
+
+.adm-shell__content {
+  flex: 1;
+  padding: 24px;
+  max-width: 1200px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .adm-shell__content {
+    padding: 16px;
+  }
+}

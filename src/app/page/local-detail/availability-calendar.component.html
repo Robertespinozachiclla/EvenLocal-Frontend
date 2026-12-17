@@ -1,0 +1,40 @@
+<div class="calendar-toolbar">
+  <button type="button" aria-label="Mes anterior" [disabled]="!canGoBack" (click)="changeMonth(-1)">‹</button>
+  <strong aria-live="polite">{{ monthLabel }}</strong>
+  <button type="button" aria-label="Mes siguiente" (click)="changeMonth(1)">›</button>
+</div>
+
+@if (loading) {
+  <p class="calendar-feedback" role="status">Consultando disponibilidad…</p>
+} @else if (error) {
+  <p class="calendar-feedback" role="alert">No se pudo consultar la disponibilidad de este mes.</p>
+  <button class="retry" type="button" (click)="load()">Volver a intentar</button>
+} @else {
+  <div class="calendar-grid" aria-label="Calendario mensual">
+    @for (weekday of weekDays; track weekday) {
+      <span class="weekday">{{ weekday }}</span>
+    }
+    @for (cell of cells; track $index) {
+      @if (cell) {
+        <button type="button" [class]="'day ' + cell.status" [class.selected]="cell.date === selected?.date"
+          [disabled]="cell.status === 'past'" [attr.aria-pressed]="cell.date === selected?.date"
+          [attr.aria-label]="cell.date + ', ' + labels[cell.status]" (click)="selectDay(cell)">
+          {{ cell.number }}
+        </button>
+      } @else {
+        <span aria-hidden="true"></span>
+      }
+    }
+  </div>
+  <ul class="calendar-legend">
+    <li><i class="free"></i> Disponible</li>
+    <li><i class="partial"></i> Algunas horas ocupadas</li>
+    <li><i class="full"></i> Sin horas disponibles</li>
+  </ul>
+  @if (selected; as value) {
+    <p class="selected-day" aria-live="polite">
+      <strong>{{ value.number }} · {{ labels[value.status] }}</strong>
+      @if (value.busy.length) { <span> Horas ocupadas: {{ value.busy.join(', ') }}.</span> }
+    </p>
+  }
+}

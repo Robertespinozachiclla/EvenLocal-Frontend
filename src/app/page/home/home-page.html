@@ -1,0 +1,176 @@
+<div class="home-page">
+  <section class="explore-bar" aria-label="Búsqueda de locales">
+    <nav class="category-tabs" aria-label="Filtrar locales">
+      <button type="button" [class.active]="selectedFilter === 'all'" (click)="selectedFilter = 'all'">
+        <span class="tab-icon">▦</span> Todos los locales
+      </button>
+      <button type="button" [class.active]="selectedFilter === 'hourly'" (click)="selectedFilter = 'hourly'">
+        <span class="tab-icon">◷</span> Por hora
+      </button>
+      <button type="button" [class.active]="selectedFilter === 'daily'" (click)="selectedFilter = 'daily'">
+        <span class="tab-icon">▣</span> Por día
+      </button>
+      <button type="button" [class.active]="selectedFilter === 'services'" (click)="selectedFilter = 'services'">
+        <span class="tab-icon">✦</span> Con servicios
+      </button>
+    </nav>
+
+    <form class="search-pill" (submit)="applySearch($event)">
+      <label class="search-field location-field">
+        <span>Ubicación / zona</span>
+        <input
+          type="search"
+          [value]="locationQuery"
+          (input)="onLocationInput($event)"
+          placeholder="Distrito, ciudad o local"
+        />
+      </label>
+      <label class="search-field date-field">
+        <span>Fecha del evento</span>
+        <input type="date" [min]="today" [value]="selectedDate" (input)="onDateInput($event)" />
+      </label>
+      <label class="search-field guests-field">
+        <span>Capacidad / invitados</span>
+        <input
+          type="number"
+          min="1"
+          step="1"
+          [value]="guestCount ?? ''"
+          (input)="onGuestCountInput($event)"
+          placeholder="¿Cuántas personas?"
+        />
+      </label>
+      <button class="search-button" type="submit" aria-label="Buscar locales">
+        <span aria-hidden="true">⌕</span>
+        <span class="search-button-label">Buscar</span>
+      </button>
+    </form>
+    <p *ngIf="searchError" class="error-state" role="alert">{{ searchError }}</p>
+    <p class="availability-note" *ngIf="selectedDate">
+      La disponibilidad para {{ selectedDate }} se confirma al coordinar la reserva.
+    </p>
+  </section>
+
+  <main class="home-content">
+    <section class="venues-section" aria-labelledby="most-booked-title">
+      <div class="venues-heading">
+        <div>
+          <h1 id="most-booked-title">Locales más reservados</h1>
+          <p class="section-description">Según sus reservas confirmadas y completadas.</p>
+        </div>
+      </div>
+      @if (mostBooked.length) {
+        <div class="most-booked-grid">
+          @for (entry of mostBooked; track entry.local.idLocal) {
+            <a class="venue-card most-booked-card" [routerLink]="['/local', entry.local.idLocal]">
+              <div class="venue-photo"><img [src]="coverImage(entry.local)" alt="" loading="lazy" /></div>
+              <div class="venue-details">
+                <p class="venue-location">{{ entry.local.distrito }}, {{ entry.local.ciudad }}</p>
+                <h3>{{ entry.local.nombre }}</h3>
+                <div class="venue-meta">
+                  <span>{{ entry.reservas }} {{ entry.reservas === 1 ? 'reserva' : 'reservas' }}</span>
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      } @else if (popularityError) {
+        <p class="section-description">No se pudo cargar la lista de locales más reservados.</p>
+      } @else if (popularityLoaded) {
+        <p class="section-description">Aún no hay reservas confirmadas o completadas en los locales activos.</p>
+      } @else {
+        <p class="section-description" role="status">Cargando locales más reservados…</p>
+      }
+    </section>
+
+    <section class="venues-section" aria-labelledby="venues-title">
+      <div class="venues-heading">
+        <div>
+          <p class="eyebrow">Espacios para cada ocasión</p>
+          <h2 id="venues-title">Locales disponibles para reservar</h2>
+          <p class="section-description">Encuentra opciones por ubicación, capacidad y modalidad.</p>
+        </div>
+        <div class="venue-actions">
+          <button
+            type="button"
+            class="favorites-toggle"
+            [class.active]="favoritesOnly"
+            [attr.aria-pressed]="favoritesOnly"
+            (click)="favoritesOnly = !favoritesOnly"
+          >
+            <span aria-hidden="true">♥</span>
+            Favoritos <span class="favorite-count">{{ favoriteIds.length }}</span>
+          </button>
+          <div class="carousel-controls" *ngIf="filteredVenues.length > 1">
+            <button type="button" aria-label="Desplazar a la izquierda" (click)="scrollVenues(-1)">‹</button>
+            <button type="button" aria-label="Desplazar a la derecha" (click)="scrollVenues(1)">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-filters" aria-label="Modalidad de reserva">
+        <button type="button" [class.active]="selectedFilter === 'all'" (click)="selectedFilter = 'all'">Todos</button>
+        <button type="button" [class.active]="selectedFilter === 'hourly'" (click)="selectedFilter = 'hourly'">Por hora</button>
+        <button type="button" [class.active]="selectedFilter === 'daily'" (click)="selectedFilter = 'daily'">Por día</button>
+        <button type="button" [class.active]="selectedFilter === 'instant'" (click)="selectedFilter = 'instant'">Inmediata</button>
+        <button type="button" [class.active]="selectedFilter === 'services'" (click)="selectedFilter = 'services'">Con servicios</button>
+        <button type="button" class="reset-filters" (click)="clearFilters()">Limpiar filtros</button>
+      </div>
+
+      <div *ngIf="loading && !initialLoadComplete" class="state-card" role="status">
+        <span class="loader" aria-hidden="true"></span>
+        <p>Cargando locales disponibles…</p>
+      </div>
+
+      <div *ngIf="!loading && errorMessage" class="state-card error-state" role="alert">
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="solid-button" (click)="loadVenues()">Intentar nuevamente</button>
+      </div>
+
+      <div *ngIf="initialLoadComplete && filteredVenues.length" #venuesContainer class="venues-carousel">
+        <article class="venue-card" *ngFor="let venue of filteredVenues">
+          <div class="venue-photo">
+            <img [src]="coverImage(venue)" [alt]="venue.nombre" loading="lazy" />
+            <span class="venue-type">{{ typeLabel(venue.tipoReserva) }}</span>
+            <button
+              type="button"
+              class="favorite-button"
+              [class.is-favorite]="isFavorite(venue.idLocal)"
+              [attr.aria-label]="isFavorite(venue.idLocal) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+              [attr.aria-pressed]="isFavorite(venue.idLocal)"
+              (click)="toggleFavorite(venue.idLocal)"
+            >
+              ♥
+            </button>
+          </div>
+          <div class="venue-details">
+            <p class="venue-location">{{ venue.distrito }}, {{ venue.ciudad }}</p>
+            <h3>{{ venue.nombre }}</h3>
+            <p class="venue-address">{{ venue.direccion }}</p>
+            <div class="venue-meta">
+              <span><span aria-hidden="true">♧</span> Hasta {{ venue.capacidad }} personas</span>
+              <span *ngIf="venue.servicios?.length">{{ venue.servicios?.length }} servicios</span>
+            </div>
+            <div class="venue-price">
+              <span>Desde</span>
+              <strong>{{ formatPrice(venue.precioPorHora) }} <small>/ hora</small></strong>
+            </div>
+            <a
+              class="solid-button venue-reserve-button"
+              [routerLink]="['/local', venue.idLocal]"
+              [queryParams]="selectedDate ? { fecha: selectedDate } : null">
+              Ver detalles y reservar
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <div *ngIf="initialLoadComplete && !loading && !errorMessage && !filteredVenues.length" class="state-card empty-state">
+        <span class="empty-icon" aria-hidden="true">⌕</span>
+        <h3>No encontramos locales con esos filtros</h3>
+        <p>Prueba con otra zona o capacidad, o muestra todos los locales disponibles.</p>
+        <button type="button" class="solid-button" (click)="clearFilters()">Mostrar todos los locales</button>
+      </div>
+    </section>
+  </main>
+</div>

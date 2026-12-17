@@ -1,0 +1,141 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">Administración</p>
+      <h1>Catálogo de servicios</h1>
+      <p class="panel-page__intro">Los propietarios pueden asociar estos servicios a sus locales.</p>
+    </div>
+    <button class="panel-button panel-button--primary" type="button" (click)="startNew()">+ Nuevo servicio</button>
+  </header>
+
+  <p *ngIf="errorMessage" class="panel-notice panel-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="panel-notice panel-notice--success" role="status">{{ successMessage }}</p>
+
+  <section class="panel-card" *ngIf="formOpen">
+    <h2>{{ editingId ? 'Editar servicio' : 'Agregar servicio' }}</h2>
+    <form (ngSubmit)="save()">
+      <div class="panel-form-grid">
+        <label class="panel-field">
+          Nombre
+          <input #serviceName name="nombre" [(ngModel)]="form.nombre" maxlength="80" required />
+        </label>
+        <label class="panel-field">
+          Categoría
+          <select name="categoria" [(ngModel)]="category">
+            @for (option of categories; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="panel-field panel-field--wide">
+          Descripción breve
+          <textarea name="descripcion" [(ngModel)]="form.descripcion" maxlength="255"></textarea>
+        </label>
+        <label class="panel-field">
+          Precio por persona (S/)
+          <input type="number" name="precioPorPersona" [(ngModel)]="pricePerPerson" min="0.01" step="0.01" placeholder="Por definir" />
+        </label>
+        <label class="panel-field">
+          Duración en horas
+          <input type="number" name="duracionHoras" [(ngModel)]="duration" min="0.01" step="0.01" placeholder="Ej. 4" />
+        </label>
+      </div>
+
+      <fieldset class="service-fields">
+        <legend>{{ category === 'CATERING' ? 'Menú' : category === 'BARRA' ? 'Carta de bebidas' : 'Qué incluye' }}</legend>
+        @for (section of sections; track section; let index = $index) {
+          <div class="service-fields__row">
+            <label class="panel-field">
+              Apartado
+              <input [name]="'titulo-' + index" [(ngModel)]="section.titulo" maxlength="90"
+                [placeholder]="category === 'CATERING' ? 'Ej. Entradas' : category === 'BARRA' ? 'Ej. Pisco' : 'Ej. Personal incluido'" />
+            </label>
+            <label class="panel-field">
+              Opciones o detalle
+              <textarea [name]="'detalle-' + index" [(ngModel)]="section.detalle" maxlength="1000" rows="2"></textarea>
+            </label>
+            <button type="button" class="panel-button" [attr.aria-label]="'Quitar apartado ' + (index + 1)"
+              (click)="sections.splice(index, 1)">Quitar</button>
+          </div>
+        }
+        <button type="button" class="panel-button" [disabled]="sections.length >= 24" (click)="addSection()">+ Añadir apartado</button>
+      </fieldset>
+
+      @if (category === 'BARRA') {
+        <fieldset class="service-fields">
+          <legend>Opciones por botella</legend>
+          @for (bottle of bottles; track bottle; let index = $index) {
+            <div class="service-fields__row service-fields__row--bottle">
+              <label class="panel-field">
+                Botella
+                <input [name]="'botella-' + index" [(ngModel)]="bottle.nombre" maxlength="120" />
+              </label>
+              <label class="panel-field">
+                Precio (S/)
+                <input type="number" [name]="'precio-' + index" [(ngModel)]="bottle.precio" min="0.01" step="0.01" placeholder="Por definir" />
+              </label>
+              <button type="button" class="panel-button" [attr.aria-label]="'Quitar botella ' + (index + 1)"
+                (click)="bottles.splice(index, 1)">Quitar</button>
+            </div>
+          }
+          <button type="button" class="panel-button" [disabled]="bottles.length >= 40" (click)="addBottle()">+ Añadir botella</button>
+        </fieldset>
+      }
+
+      <div class="panel-actions">
+        <button class="panel-button panel-button--primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Guardando…' : (editingId ? 'Guardar cambios' : 'Agregar al catálogo') }}
+        </button>
+        <button class="panel-button" type="button" (click)="cancel()">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel-card">
+    <h2>Servicios disponibles · {{ services.length }}</h2>
+    <p *ngIf="loading" class="panel-muted">Cargando catálogo…</p>
+    <p *ngIf="!loading && !services.length" class="panel-muted">No hay servicios registrados.</p>
+    @if (!loading && services.length) {
+      <div class="service-filters" role="group" aria-label="Filtrar servicios por categoría">
+        <button type="button" class="panel-button" [attr.aria-pressed]="categoryFilter === 'ALL'" (click)="categoryFilter = 'ALL'">Todos</button>
+        @for (category of categories; track category.value) {
+          <button type="button" class="panel-button" [attr.aria-pressed]="categoryFilter === category.value"
+            (click)="categoryFilter = category.value">{{ category.label }}</button>
+        }
+      </div>
+      @for (category of categories; track category.value) {
+        @if (categoryFilter === 'ALL' || categoryFilter === category.value) {
+          @let group = servicesIn(category.value);
+          @if (group.length || categoryFilter !== 'ALL') {
+            <section class="service-group" [attr.aria-label]="category.label">
+              <h3>{{ category.label }} <span>{{ group.length }}</span></h3>
+              <div class="service-grid">
+                @for (service of group; track service.idServicio) {
+                  <article class="service-item">
+                    <div class="service-item__header">
+                      <div>
+                        <h4>{{ service.nombre }}</h4>
+                        <p *ngIf="service.descripcion">{{ service.descripcion }}</p>
+                      </div>
+                      <button type="button" class="panel-button" (click)="edit(service)">Editar</button>
+                    </div>
+                    @if (service.ficha; as ficha) {
+                      @if (ficha.secciones?.length || ficha.botellas?.length || ficha.precioPorPersona || ficha.duracionHoras) {
+                        <details>
+                          <summary>Ver ficha</summary>
+                          <app-service-details [ficha]="ficha" />
+                        </details>
+                      }
+                    }
+                  </article>
+                } @empty {
+                  <p class="panel-muted">Todavía no hay servicios en esta categoría.</p>
+                }
+              </div>
+            </section>
+          }
+        }
+      }
+    }
+  </section>
+</section>

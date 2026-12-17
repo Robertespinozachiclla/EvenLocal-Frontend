@@ -1,0 +1,37 @@
+post:
+  tags:
+    - imagen-local-controller
+  operationId: uploadLocalImages
+  requestBody:
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          properties:
+            idLocal:
+              type: string
+            archivos:
+              type: array
+              items:
+                type: string
+                format: binary
+          required:
+            - archivos
+            - idLocal
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponseImagenLocal
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Subir fotos del local
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

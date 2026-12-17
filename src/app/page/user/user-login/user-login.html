@@ -1,0 +1,45 @@
+<section class="auth-card">
+  <div class="auth-card__header">
+    <h1>Iniciar sesión</h1>
+    <p>Accede a tu cuenta en Reserva Espacios para gestionar reservas o locales.</p>
+  </div>
+
+  <div *ngIf="errors.length > 0" class="auth-alert" role="alert">
+    <ul>
+      <li *ngFor="let msg of errors">{{ msg }}</li>
+    </ul>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+    <div class="auth-field">
+      <label for="login-correo">Correo electrónico</label>
+      <input
+        id="login-correo"
+        name="correo"
+        type="email"
+        [(ngModel)]="model.correo"
+        placeholder="admin@ejemplo.com"
+        autocomplete="email"
+        required
+      />
+    </div>
+
+    <div class="auth-field">
+      <label for="login-contrasena">Contraseña</label>
+      <input
+        id="login-contrasena"
+        name="contrasena"
+        type="password"
+        [(ngModel)]="model.contrasena"
+        placeholder="Tu contraseña"
+        autocomplete="current-password"
+        required
+      />
+    </div>
+
+    <button type="submit" class="auth-submit" [disabled]="loading">
+      {{ loading ? 'Ingresando...' : 'Ingresar' }}
+    </button>
+  </form>
+
+</section>

@@ -1,0 +1,236 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">Espacios</p>
+      <h1>Mis locales y bloqueos</h1>
+      <p class="panel-page__intro">Administra tus espacios, servicios, imágenes y horarios no disponibles.</p>
+    </div>
+    <button class="panel-button panel-button--primary" type="button" (click)="startNewLocal()">+ Publicar local</button>
+  </header>
+
+  <p *ngIf="errorMessage" class="panel-notice panel-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="actionError" class="panel-notice panel-notice--error" role="alert">{{ actionError }}</p>
+  <p *ngIf="successMessage" class="panel-notice panel-notice--success" role="status">{{ successMessage }}</p>
+
+  <section class="panel-card" *ngIf="formOpen">
+    <h2>{{ editingId ? 'Editar local' : 'Publicar un nuevo local' }}</h2>
+    <p class="panel-muted">Los locales nuevos se envían a revisión y aparecen en el catálogo cuando un administrador los aprueba.</p>
+    <form (ngSubmit)="saveLocal()">
+      <div class="panel-form-grid">
+        <label class="panel-field">
+          Nombre del local
+          <input name="nombre" [(ngModel)]="form.nombre" maxlength="120" required />
+        </label>
+        <label class="panel-field">
+          Dirección
+          <input name="direccion" [(ngModel)]="form.direccion" required />
+        </label>
+        <label class="panel-field">
+          Distrito
+          <input name="distrito" [(ngModel)]="form.distrito" required />
+        </label>
+        <label class="panel-field">
+          Ciudad
+          <input name="ciudad" [(ngModel)]="form.ciudad" required />
+        </label>
+        <label class="panel-field panel-field--wide">
+          WhatsApp para reservas
+          <input name="whatsappReservas" type="tel" [(ngModel)]="form.whatsappReservas" maxlength="24"
+            placeholder="+51 987 654 321" />
+          <span class="panel-muted">Incluye el código de país. El número se comparte con quienes reservan este local.</span>
+        </label>
+        <div class="panel-field panel-field--wide">
+          <strong>Ubicación del local</strong>
+          <span class="panel-muted">Acércate a la dirección y toca el mapa para colocar el marcador. Arrástralo para ajustar el punto que verán los clientes.</span>
+          <app-location-picker [latitud]="form.latitud" [longitud]="form.longitud"
+            (coordinatesChange)="setLocalLocation($event)" />
+        </div>
+        <label class="panel-field">
+          Latitud
+          <input name="latitud" type="number" min="-90" max="90" step="0.000001" [(ngModel)]="form.latitud" />
+        </label>
+        <label class="panel-field">
+          Longitud
+          <input name="longitud" type="number" min="-180" max="180" step="0.000001" [(ngModel)]="form.longitud" />
+        </label>
+        <label class="panel-field">
+          Capacidad de personas
+          <input name="capacidad" type="number" min="1" step="1" [(ngModel)]="form.capacidad" required />
+        </label>
+        <label class="panel-field">
+          Precio por hora (S/)
+          <input name="precioPorHora" type="number" min="0.01" step="0.01" [(ngModel)]="form.precioPorHora" required />
+        </label>
+        <label class="panel-field">
+          Modalidad de reserva
+          <select name="tipoReserva" [(ngModel)]="form.tipoReserva" required>
+            <option value="POR_HORA">Por hora</option>
+            <option value="POR_DIA">Por día</option>
+            <option value="INMEDIATA">Inmediata</option>
+            <option value="TODOS">Todos · horario flexible (cobro por hora)</option>
+          </select>
+        </label>
+        <label class="panel-field">
+          Política de cancelación
+          <select name="politicaCancelacion" [(ngModel)]="form.politicaCancelacion" required>
+            <option value="FLEXIBLE">Flexible</option>
+            <option value="MODERADA">Moderada</option>
+            <option value="ESTRICTA">Estricta</option>
+          </select>
+        </label>
+        <label class="panel-field panel-field--wide">
+          Descripción
+          <textarea name="descripcion" [(ngModel)]="form.descripcion" maxlength="2000"></textarea>
+        </label>
+        <div class="panel-field panel-field--wide">
+          <strong>Servicios del local</strong>
+          <span class="panel-muted">Selecciona los servicios que ofreces y personaliza sus datos para este local. Usa S/ 0 para un servicio incluido.</span>
+          <div class="panel-checks" *ngIf="servicios.length; else noServices">
+            <div class="local-service-option" *ngFor="let service of servicios">
+              <label class="panel-check">
+                <input type="checkbox" [checked]="form.idServicios?.includes(service.idServicio) ?? false"
+                  (change)="toggleService(service.idServicio, $event)" />
+                {{ service.nombre }}
+              </label>
+              @if (form.idServicios?.includes(service.idServicio) && configuracionServicios[service.idServicio]; as config) {
+                <div class="panel-form-grid local-service-option__fields">
+                  <label class="panel-field">Precio adicional (S/)
+                    <input type="number" min="0" max="99999999.99" step="0.01" required
+                      [name]="'precio-servicio-' + service.idServicio" [(ngModel)]="config.precioAdicional" />
+                  </label>
+                  <label class="panel-field">Cobro
+                    <select [name]="'unidad-servicio-' + service.idServicio" [(ngModel)]="config.unidadCobro">
+                      <option value="POR_RESERVA">Por reserva</option>
+                      <option value="POR_PERSONA">Por persona</option>
+                    </select>
+                  </label>
+                  <label class="panel-field panel-field--wide">Nombre en este local
+                    <input [name]="'nombre-servicio-' + service.idServicio" [(ngModel)]="config.nombre"
+                      [placeholder]="service.nombre" maxlength="80" />
+                  </label>
+                  <label class="panel-field panel-field--wide">Descripción en este local
+                    <textarea [name]="'descripcion-servicio-' + service.idServicio" [(ngModel)]="config.descripcion"
+                      [placeholder]="service.descripcion || ''" maxlength="255" rows="2"></textarea>
+                  </label>
+                </div>
+              }
+            </div>
+          </div>
+          <ng-template #noServices><span class="panel-muted">Aún no hay servicios en el catálogo.</span></ng-template>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="panel-button panel-button--primary" type="submit" [disabled]="saving || uploading">
+          {{ saving ? 'Guardando…' : (editingId ? 'Guardar cambios' : 'Enviar a aprobación') }}
+        </button>
+        <button class="panel-button" type="button" (click)="closeForm()">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel-card">
+    <div class="panel-card__heading">
+      <h2>Locales registrados</h2>
+      <span class="panel-muted">{{ locales.length }} en total</span>
+    </div>
+    <p *ngIf="loading && !initialLoadComplete" class="panel-muted">Cargando tus locales…</p>
+    <p *ngIf="initialLoadComplete && !loading && !locales.length && !errorMessage" class="panel-muted">Todavía no tienes locales. Usa “Publicar local” para comenzar.</p>
+    <div class="panel-local-grid" *ngIf="locales.length">
+      <article
+        class="panel-local-card"
+        *ngFor="let local of locales"
+        [class.is-selected]="selectedLocalId === local.idLocal"
+      >
+        <button class="panel-local-card__select" type="button" [disabled]="uploading" (click)="selectLocal(local)">
+          <strong>{{ local.nombre }}</strong>
+          <span class="panel-status"
+            [class.panel-status--success]="local.estado === 'ACTIVO'"
+            [class.panel-status--warning]="local.estado === 'PENDIENTE'"
+            [class.panel-status--danger]="local.estado === 'RECHAZADO'">
+            {{ local.estado }}
+          </span>
+        </button>
+        <p>{{ local.distrito }}, {{ local.ciudad }} · {{ local.capacidad }} personas</p>
+        <p *ngIf="local.motivoRechazo" class="panel-local-card__rejection">Motivo: {{ local.motivoRechazo }}</p>
+        <div class="panel-actions">
+          <button type="button" class="panel-button" (click)="editLocal(local)">Editar</button>
+          <button
+            *ngIf="local.estado === 'ACTIVO' || local.estado === 'INACTIVO'"
+            type="button"
+            class="panel-button"
+            (click)="changeLocalStatus(local)">
+            {{ local.estado === 'ACTIVO' ? 'Pausar' : 'Reactivar' }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <ng-container *ngIf="selectedLocal as local">
+    <section class="panel-card">
+      <div class="panel-card__heading">
+        <div>
+          <p class="panel-page__eyebrow">Seleccionado</p>
+          <h2>{{ local.nombre }} · Imágenes</h2>
+        </div>
+      </div>
+      <div class="panel-image-list" *ngIf="local.imagenes?.length">
+        <figure class="panel-image" *ngFor="let image of local.imagenes; trackBy: trackImage">
+          <img [appPanelPhoto]="image.urlImagen" [alt]="'Imagen de ' + local.nombre" />
+          <button type="button" class="panel-button panel-button--danger" [disabled]="uploading"
+            (click)="removeImage(image.idImagenLocal)">Quitar</button>
+        </figure>
+      </div>
+      <p class="panel-muted">Selecciona hasta 10 fotos JPG, PNG, GIF o WebP desde tu carpeta. Máximo 10 MB por foto y 40 MB por carga.</p>
+      <p *ngIf="photoError" class="panel-notice panel-notice--error" role="alert">{{ photoError }}</p>
+      <p *ngIf="photoStatus" class="panel-notice panel-notice--success" role="status">{{ photoStatus }}</p>
+      <div class="panel-image-add">
+        <label class="panel-field">
+          Elegir fotos
+          <input #photoInput name="photos" type="file" multiple accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"
+            [disabled]="uploading" (change)="selectPhotos(photoInput)" />
+        </label>
+        <button class="panel-button panel-button--primary" type="button" [disabled]="uploading || !selectedPhotos.length"
+          (click)="uploadPhotos()">{{ uploading ? 'Subiendo fotos…' : 'Subir fotos' }}</button>
+      </div>
+      <ul *ngIf="selectedPhotos.length" class="panel-photo-selection" aria-label="Archivos elegidos">
+        <li *ngFor="let photo of selectedPhotos">{{ photo.name }}</li>
+      </ul>
+    </section>
+
+    <section class="panel-card">
+      <h2>Bloquear horario · {{ local.nombre }}</h2>
+      <p class="panel-muted">Los bloqueos deben ser futuros y no pueden coincidir con reservas u otros bloqueos.</p>
+      <form class="panel-form-grid" (ngSubmit)="addBlock()">
+        <label class="panel-field">
+          Desde
+          <input name="fechaInicio" type="datetime-local" [(ngModel)]="blockForm.fechaInicio" required />
+        </label>
+        <label class="panel-field">
+          Hasta
+          <input name="fechaFin" type="datetime-local" [(ngModel)]="blockForm.fechaFin" required />
+        </label>
+        <label class="panel-field panel-field--wide">
+          Motivo (opcional)
+          <input name="motivo" [(ngModel)]="blockForm.motivo" maxlength="255" />
+        </label>
+        <div class="panel-field panel-field--wide">
+          <button class="panel-button panel-button--primary" type="submit" [disabled]="blocking">
+            {{ blocking ? 'Guardando…' : 'Bloquear horario' }}
+          </button>
+        </div>
+      </form>
+      <div class="panel-list panel-block-list">
+        <p *ngIf="loadingBlocks" class="panel-muted">Cargando bloqueos…</p>
+        <p *ngIf="!loadingBlocks && !bloqueos.length" class="panel-muted">No hay horarios bloqueados.</p>
+        <article class="panel-list-item panel-list-item__heading" *ngFor="let block of bloqueos">
+          <div>
+            <strong>{{ block.fechaInicio | date:'medium' }} – {{ block.fechaFin | date:'medium' }}</strong>
+            <p class="panel-muted">{{ block.motivo || 'Sin motivo indicado' }}</p>
+          </div>
+          <button class="panel-button panel-button--danger" type="button" (click)="removeBlock(block)">Eliminar</button>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+</section>

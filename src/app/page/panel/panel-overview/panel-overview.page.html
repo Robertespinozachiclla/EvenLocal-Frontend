@@ -1,0 +1,45 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">EvenLoc</p>
+      <h1>{{ auth.isAdmin ? 'Panel de administración' : 'Centro de gestión' }}</h1>
+      <p class="panel-page__intro" *ngIf="auth.isAdmin">Consulta lo que está pendiente y abre cada lista para revisarlo.</p>
+    </div>
+    <button *ngIf="auth.isAdmin" type="button" class="panel-button" [disabled]="loading" (click)="refresh()">
+      {{ loading ? 'Actualizando…' : 'Actualizar resumen' }}
+    </button>
+  </header>
+
+  <div class="panel-grid">
+    <a *ngIf="auth.isPropietario" class="panel-link-card" routerLink="/panel/locales">
+      <h2>Mis locales y bloqueos</h2>
+      <p>Publica espacios, actualiza sus datos y administra horarios no disponibles.</p>
+    </a>
+    <a *ngIf="auth.isPropietario" class="panel-link-card" routerLink="/panel/reservas">
+      <h2>Reservas recibidas</h2>
+      <p>Revisa solicitudes y responde a las reservas de tus espacios.</p>
+    </a>
+    <a *ngIf="auth.isAdmin" class="panel-link-card" routerLink="/panel/solicitudes-propietario">
+      <h2>Solicitudes de propietarios</h2>
+      <strong class="admin-count">{{ counts.owners === null ? '—' : counts.owners }}</strong>
+      <span class="panel-muted">{{ counts.owners === null ? 'Sin datos' : 'Pendientes de revisión' }}</span>
+      <p>Revisa los datos de las empresas que quieren publicar sus locales.</p>
+    </a>
+    <a *ngIf="auth.isAdmin" class="panel-link-card" routerLink="/panel/locales-pendientes">
+      <h2>Aprobación de locales</h2>
+      <strong class="admin-count">{{ counts.venues === null ? '—' : counts.venues }}</strong>
+      <span class="panel-muted">{{ counts.venues === null ? 'Sin datos' : 'Locales pendientes' }}</span>
+      <p>Verifica la información de los nuevos espacios antes de publicarlos.</p>
+    </a>
+    <a *ngIf="auth.isAdmin" class="panel-link-card" routerLink="/panel/pagos-pendientes">
+      <h2>Verificación de pagos</h2>
+      <strong class="admin-count">{{ counts.payments === null ? '—' : counts.payments }}</strong>
+      <span class="panel-muted">{{ counts.payments === null ? 'Sin datos' : 'Pagos por verificar' }}</span>
+      <p>Revisa referencias y registra la decisión sobre pagos pendientes.</p>
+    </a>
+    <a *ngIf="auth.isAdmin" class="panel-link-card" routerLink="/panel/servicios">
+      <h2>Catálogo de servicios</h2>
+      <p>Administra los servicios que se pueden asociar a los locales.</p>
+    </a>
+  </div>
+</section>

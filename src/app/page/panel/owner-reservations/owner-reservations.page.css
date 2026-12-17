@@ -1,0 +1,22 @@
+.reservation-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 5px 16px;
+  margin: 16px 0;
+}
+
+.reservation-details p {
+  margin: 0;
+  color: #53656c;
+  font-size: 0.88rem;
+}
+
+.panel-list-item h2 {
+  margin: 0;
+  color: #15353e;
+  font-size: 1.05rem;
+}
+
+.panel-list-item__heading .panel-page__eyebrow {
+  margin-bottom: 5px;
+}

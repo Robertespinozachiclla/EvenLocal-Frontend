@@ -1,0 +1,232 @@
+<section class="local-detail-page">
+  <a routerLink="/" class="local-detail-back">← Volver a los locales</a>
+
+  <div *ngIf="loading" class="local-detail-state" role="status">Cargando local…</div>
+  <div *ngIf="errorMessage && !venue" class="local-detail-state local-detail-error" role="alert">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="venue as local">
+    <header class="venue-heading">
+      <div>
+        <h1>{{ local.nombre }}</h1>
+        <p>{{ local.distrito }}, {{ local.ciudad }} <span aria-hidden="true">·</span> Hasta {{ local.capacidad }} personas</p>
+      </div>
+      <div class="venue-actions">
+        <a class="outline-link" [href]="directionsUrl" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>
+        <a class="outline-link mobile-booking" href="#reserva">Reservar</a>
+      </div>
+    </header>
+
+    @if (photos.length) {
+      <section class="venue-gallery" aria-label="Fotos del local" [class.has-thumbnails]="photos.length > 1">
+        <figure>
+          <img [src]="photos[activePhoto].urlImagen" [alt]="local.nombre + ', foto ' + (activePhoto + 1)" />
+          @if (photos.length > 1) { <figcaption>{{ activePhoto + 1 }} / {{ photos.length }}</figcaption> }
+        </figure>
+        @if (photos.length > 1) {
+          <div class="photo-picker">
+            @for (photo of photos; track photo.idImagenLocal; let index = $index) {
+              <button type="button" [attr.aria-label]="'Mostrar foto ' + (index + 1)" [attr.aria-pressed]="activePhoto === index"
+                (click)="activePhoto = index"><img [src]="photo.urlImagen" alt="" loading="lazy" /></button>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <div class="local-detail-grid">
+      <article class="venue-info">
+        <section class="venue-section venue-intro" aria-labelledby="about-title">
+          <h2 id="about-title">Sobre este espacio</h2>
+          <p>{{ local.descripcion || 'El propietario aún no ha añadido una descripción.' }}</p>
+          <ul class="venue-facts">
+            <li><span>Capacidad</span><strong>{{ local.capacidad }} personas</strong></li>
+            <li><span>Modalidad</span><strong>{{ reservationType(local.tipoReserva) }}</strong></li>
+            <li><span>Ubicación</span><strong>{{ local.distrito }}</strong></li>
+          </ul>
+        </section>
+
+        <section class="venue-section" aria-labelledby="services-title">
+          <h2 id="services-title">Qué incluye</h2>
+          @if (local.servicios?.length) {
+            <ul class="service-list">
+              @for (service of local.servicios; track service.idServicio) {
+                <li>
+                  <strong>{{ service.nombre }}</strong>
+                  @if (service.descripcion) { <span>{{ service.descripcion }}</span> }
+                  @if (service.ficha; as ficha) {
+                    @if (ficha.secciones?.length || ficha.botellas?.length || ficha.precioPorPersona || ficha.duracionHoras) {
+                      <details><summary>Ver opciones</summary><app-service-details [ficha]="ficha" /></details>
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>El propietario aún no ha indicado servicios incluidos.</p>
+          }
+        </section>
+
+        <section class="venue-section" id="disponibilidad" aria-labelledby="availability-title">
+          <h2 id="availability-title">Disponibilidad</h2>
+          <p>Selecciona un día para consultar las horas ocupadas y elegir una fecha. Los horarios se muestran en hora de Lima.</p>
+          <app-availability-calendar [localId]="local.idLocal" [initialDate]="calendarDate"
+            [refreshVersion]="availabilityVersion" (dateSelected)="selectCalendarDate($event)" />
+        </section>
+
+        <section class="venue-section" aria-labelledby="location-title">
+          <h2 id="location-title">Dónde queda</h2>
+          <address>{{ local.direccion }}, {{ local.distrito }}, {{ local.ciudad }}</address>
+          @if (mapUrl; as map) {
+            <iframe title="Mapa de ubicación del local" [src]="map" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          } @else if (local.latitud == null || local.longitud == null) {
+            <p>El propietario aún no ha indicado el punto GPS. Puedes buscar la dirección en el mapa.</p>
+          }
+          <a class="outline-link" [href]="directionsUrl" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a>
+        </section>
+
+        <section class="venue-section" aria-labelledby="reviews-title">
+          <h2 id="reviews-title">Reseñas</h2>
+          @if (reviewsLoading) {
+            <p role="status">Cargando reseñas…</p>
+          } @else if (reviewsError) {
+            <p>No se pudieron cargar las reseñas.</p>
+          } @else if (reviews.length) {
+            <p><strong>★ {{ averageRating | number:'1.1-1' }} de 5</strong> · {{ reviews.length }} {{ reviews.length === 1 ? 'reseña' : 'reseñas' }}</p>
+            <div class="review-list">
+              @for (review of reviews; track review.idResena) {
+                <article class="review">
+                  <strong>★ {{ review.calificacion }} de 5</strong>
+                  @if (review.comentario) { <p>{{ review.comentario }}</p> }
+                  @if (review.respuesta) { <p class="review-reply"><strong>Respuesta del propietario</strong>{{ review.respuesta }}</p> }
+                </article>
+              }
+            </div>
+          } @else {
+            <p>Este local todavía no tiene reseñas.</p>
+          }
+        </section>
+
+        <section class="venue-section" aria-labelledby="policy-title">
+          <h2 id="policy-title">Política de cancelación</h2>
+          <p class="policy-name">{{ local.politicaCancelacion | lowercase }}</p>
+          @if (cancellationTerm(local.politicaCancelacion); as term) {
+            <p>Para recibir el reembolso de un pago aprobado, cancela con más de {{ term }} de anticipación.</p>
+          }
+        </section>
+      </article>
+
+      <section class="local-booking-card" id="reserva" aria-labelledby="booking-title">
+        <h2 id="booking-title">Solicitar reserva</h2>
+        <p class="local-booking-price">
+          {{ local.precioPorHora | currency:'PEN':'S/ ':'1.0-2' }} <span>por hora</span>
+        </p>
+
+        <p *ngIf="successMessage" class="local-booking-success" role="status">{{ successMessage }}</p>
+        <p *ngIf="errorMessage && venue" class="local-booking-error" role="alert">{{ errorMessage }}</p>
+
+        <div *ngIf="reservation as confirmed" class="local-booking-confirmation">
+          <p>Estado: <strong>{{ confirmed.estado }}</strong></p>
+          <p>Total: <strong>{{ confirmed.montoTotal | currency:'PEN':'S/ ':'1.0-2' }}</strong></p>
+          @if (whatsappLink(confirmed); as enlace) {
+            <a [href]="enlace" target="_blank" rel="noopener noreferrer">Coordinar por WhatsApp</a>
+          }
+          <a routerLink="/mis-reservas">Ver mis reservas</a>
+        </div>
+
+        <p *ngIf="isOwnVenue" class="local-booking-hint">Este local es tuyo; no puedes reservarlo desde tu cuenta.</p>
+        <ng-container *ngIf="!reservation && !isOwnVenue">
+          <form *ngIf="auth.isAuthenticated; else signInToBook" (ngSubmit)="submitReservation()" class="local-booking-form">
+            <label>
+              Fecha de inicio
+              <input type="date" name="startDate" [(ngModel)]="startDate" [min]="today" required />
+            </label>
+            <label>
+              Hora de inicio
+              <input type="time" name="startTime" step="3600" [(ngModel)]="startTime"
+                (ngModelChange)="adjustEndDateForOvernight()" required />
+            </label>
+            <label>
+              Fecha de fin
+              <input type="date" name="endDate" [(ngModel)]="endDate" [min]="startDate || today" required />
+            </label>
+            <label>
+              Hora de fin
+              <input type="time" name="endTime" step="3600" [(ngModel)]="endTime"
+                (ngModelChange)="adjustEndDateForOvernight()" required />
+            </label>
+            <label>
+              Número de invitados
+              <input type="number" name="guestCount" [(ngModel)]="guestCount" min="1" [max]="local.capacidad" step="1" required />
+            </label>
+            <fieldset class="local-booking-services">
+              <legend>Servicios adicionales</legend>
+              <p class="local-booking-hint">Precios establecidos por el propietario. Los servicios por persona se calculan según el número de invitados.</p>
+              @if (local.servicios?.length) {
+                <div class="local-booking-service-list">
+                  @for (service of local.servicios; track service.idServicio) {
+                    <div class="local-booking-service">
+                      <label>
+                        <input type="checkbox" [checked]="selectedServiceIds.includes(service.idServicio)"
+                          [disabled]="!isSelectableAdditionalService(service)"
+                          (change)="toggleAdditionalService(service.idServicio, $event)" />
+                        <span>
+                          <strong>{{ service.nombre }}</strong>
+                          @if (service.precioAdicional != null) {
+                            <small>{{ service.precioAdicional | currency:'PEN':'S/ ':'1.0-2' }}
+                              {{ service.unidadCobro === 'POR_PERSONA' ? 'por persona' : 'por reserva' }}</small>
+                          } @else {
+                            <small>Precio no disponible</small>
+                          }
+                        </span>
+                      </label>
+                      @if (service.precioAdicional === 0) {
+                        <small class="local-booking-service__note">Incluido en el local</small>
+                      } @else if (!isSelectableAdditionalService(service)) {
+                        <small class="local-booking-service__note">No disponible como servicio adicional</small>
+                      } @else if (selectedServiceIds.includes(service.idServicio)) {
+                        <small class="local-booking-service__subtotal">
+                          Subtotal: {{ serviceSubtotal(service) | currency:'PEN':'S/ ':'1.0-2' }}
+                        </small>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p class="local-booking-hint">Este local no ofrece servicios adicionales.</p>
+              }
+            </fieldset>
+            <div class="local-booking-estimate" aria-live="polite">
+              @if (estimatedTotal !== null) {
+                <span>Alquiler: {{ estimatedHours }} h × {{ local.precioPorHora | currency:'PEN':'S/ ':'1.0-2' }} =
+                  {{ estimatedRentalTotal | currency:'PEN':'S/ ':'1.0-2' }}</span>
+                @for (service of local.servicios ?? []; track service.idServicio) {
+                  @if (selectedServiceIds.includes(service.idServicio)) {
+                    <span>{{ service.nombre }}: {{ serviceSubtotal(service) | currency:'PEN':'S/ ':'1.0-2' }}</span>
+                  }
+                }
+                <strong>Monto total a pagar (estimado): {{ estimatedTotal | currency:'PEN':'S/ ':'1.0-2' }}</strong>
+                <small>Las horas adicionales que selecciones se cobrarán a esta tarifa por hora, fijada por el propietario.</small>
+              } @else {
+                <strong>Subtotal de servicios adicionales: {{ selectedServicesTotal | currency:'PEN':'S/ ':'1.0-2' }}</strong>
+                @if (hasInvalidHourSelection) {
+                  <small>Elige las horas de inicio y fin en punto (minutos 00) para calcular el monto total.</small>
+                } @else {
+                  <small>Selecciona la fecha y el horario para sumar el alquiler y calcular el monto total a pagar.</small>
+                }
+              }
+            </div>
+            <button type="submit" class="local-booking-submit" [disabled]="saving">
+              {{ saving ? 'Enviando…' : 'Enviar solicitud' }}
+            </button>
+          </form>
+          <ng-template #signInToBook>
+            <p class="local-booking-hint">Inicia sesión para solicitar este local.</p>
+            <button type="button" class="local-booking-submit" (click)="loginToReserve()">Iniciar sesión para reservar</button>
+          </ng-template>
+        </ng-container>
+      </section>
+    </div>
+  </ng-container>
+</section>

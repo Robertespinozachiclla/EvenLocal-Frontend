@@ -1,0 +1,33 @@
+get:
+  tags:
+    - local-controller
+  operationId: getPublicAvailability
+  parameters:
+    - name: idLocal
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: desde
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    - name: hasta
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/HorarioOcupado
+  summary: Consultar disponibilidad
+  security: []

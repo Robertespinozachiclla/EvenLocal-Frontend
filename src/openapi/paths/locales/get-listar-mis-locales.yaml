@@ -1,0 +1,21 @@
+get:
+  tags:
+    - local-controller
+  operationId: listOwnerLocals
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponseLocal
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Listar mis locales
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

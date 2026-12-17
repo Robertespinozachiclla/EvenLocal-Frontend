@@ -1,0 +1,19 @@
+get:
+  tags:
+    - local-controller
+  operationId: getPublicLocal
+  parameters:
+    - name: idLocal
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseLocal
+  summary: Ver local público
+  security: []

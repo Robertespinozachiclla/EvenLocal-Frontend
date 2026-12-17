@@ -1,0 +1,77 @@
+<div class="re-shell">
+  <header class="re-header">
+    <div class="re-header__inner">
+      <a routerLink="/" class="re-brand" aria-label="Reserva Espacios">
+        <span class="re-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <path
+              d="M7 28V16C7 10.477 11.477 6 17 6H19C24.523 6 29 10.477 29 16V28"
+              stroke="#0F4C5C"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <rect x="11" y="15" width="14" height="12" rx="2.5" stroke="#1E293B" stroke-width="2" />
+            <path d="M11 19.5H25M15 13V16.5M21 13V16.5" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="re-brand__text">Reserva Espacios</span>
+      </a>
+
+      <nav *ngIf="auth.isAuthenticated" class="re-nav-center">
+        <a
+          routerLink="/mis-reservas"
+          routerLinkActive="is-active"
+          class="re-nav-pill"
+        >
+          Mis reservas
+        </a>
+        <a
+          *ngIf="auth.isPropietario || auth.isAdmin"
+          routerLink="/panel"
+          routerLinkActive="is-active"
+          class="re-nav-pill"
+        >
+          Panel de gestión
+        </a>
+      </nav>
+
+      <div class="re-header__actions">
+        <button type="button" class="re-host-link" (click)="irAPublicar()">
+          Publica tu local
+        </button>
+
+        <ng-container *ngIf="auth.currentUser as user; else guestActions">
+          <div class="re-user-chip">
+            <span class="re-user-avatar">{{ (user.nombre || 'U').charAt(0).toUpperCase() }}</span>
+            <div class="re-user-meta">
+              <span class="re-user-name">{{ user.nombre }}</span>
+              <span class="re-user-role">{{ user.rol }}</span>
+            </div>
+            <button type="button" class="re-btn-ghost" (click)="cerrarSesion()">Salir</button>
+          </div>
+        </ng-container>
+
+        <ng-template #guestActions>
+          <a routerLink="/login" class="re-btn-outline">Iniciar sesión</a>
+          <a routerLink="/register" class="re-btn-primary">Registrarse</a>
+        </ng-template>
+      </div>
+    </div>
+  </header>
+
+  <div *ngIf="toast" class="re-toast" [ngClass]="'is-' + toast.type">
+    <span>{{ toast.text }}</span>
+    <button type="button" (click)="menu.clearToast()">✕</button>
+  </div>
+
+  <main class="re-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="re-footer">
+    <div class="re-footer__inner">
+      <span>© 2026 Reserva Espacios · Zona horaria America/Lima</span>
+      <span>Alquiler de locales por horas y gestión de reservas</span>
+    </div>
+  </footer>
+</div>

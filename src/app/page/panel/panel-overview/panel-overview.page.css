@@ -1,0 +1,4 @@
+:host {
+  display: block;
+}
+.admin-count { display: block; margin: 8px 0 2px; color: #0f4c5c; font-size: 2rem; line-height: 1; }

@@ -1,0 +1,30 @@
+.reservations-page {
+  max-width: 1000px;
+  margin: 34px auto;
+  padding: 0 20px;
+}
+
+.reservations-page .panel-list-item h2 {
+  margin: 0;
+  color: #15353e;
+  font-size: 1.05rem;
+}
+
+.reservation-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 16px;
+  margin: 16px 0;
+}
+
+.reservation-details p {
+  margin: 0;
+  color: #53656c;
+  font-size: 0.88rem;
+}
+
+.reservations-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

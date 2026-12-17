@@ -1,0 +1,19 @@
+post:
+  tags:
+    - usuario-controller
+  operationId: registerUser
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestUsuario
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseUsuario
+  summary: Registrar usuario
+  security: []

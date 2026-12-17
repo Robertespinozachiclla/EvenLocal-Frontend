@@ -1,0 +1,45 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">Administración</p>
+      <h1>Verificación de pagos</h1>
+      <p class="panel-page__intro">Comprueba los datos de referencia y aprueba o rechaza cada pago reportado.</p>
+    </div>
+    <span class="panel-status panel-status--warning">{{ payments.length }} por verificar</span>
+  </header>
+
+  <p *ngIf="errorMessage" class="panel-notice panel-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="panel-notice panel-notice--success" role="status">{{ successMessage }}</p>
+  <p *ngIf="loading" class="panel-card panel-muted">Cargando pagos pendientes…</p>
+  <section class="panel-card" *ngIf="!loading && !payments.length">
+    <h2>No hay pagos por verificar</h2>
+    <p class="panel-muted">Los pagos reportados por los clientes aparecerán aquí.</p>
+  </section>
+
+  <div class="panel-grid" *ngIf="!loading && payments.length">
+    <article class="panel-card payment-card" *ngFor="let payment of payments">
+      <div class="panel-list-item__heading">
+        <div>
+          <p class="panel-page__eyebrow">Pago {{ payment.idPago.slice(0, 8) }}</p>
+          <h2>S/ {{ payment.monto }}</h2>
+        </div>
+        <span class="panel-status panel-status--warning">{{ payment.estado }}</span>
+      </div>
+      <dl class="payment-data">
+        <div><dt>Reserva</dt><dd>{{ payment.idReserva }}</dd></div>
+        <div><dt>Método</dt><dd>{{ payment.metodo }}</dd></div>
+        <div><dt>Referencia</dt><dd>{{ payment.referenciaTransaccion || 'No proporcionada' }}</dd></div>
+        <div><dt>Fecha reportada</dt><dd>{{ payment.fechaPago ? (payment.fechaPago | date:'medium') : 'Pendiente de confirmación' }}</dd></div>
+      </dl>
+      <p class="panel-muted">Verifica el pago con el comprobante o registro correspondiente antes de aprobar.</p>
+      <div class="panel-actions">
+        <button type="button" class="panel-button panel-button--primary" [disabled]="processingId === payment.idPago" (click)="review(payment, 'approve')">
+          Aprobar pago
+        </button>
+        <button type="button" class="panel-button panel-button--danger" [disabled]="processingId === payment.idPago" (click)="review(payment, 'reject')">
+          Rechazar
+        </button>
+      </div>
+    </article>
+  </div>
+</section>

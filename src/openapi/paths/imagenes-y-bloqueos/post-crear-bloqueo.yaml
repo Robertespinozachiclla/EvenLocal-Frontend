@@ -1,0 +1,25 @@
+post:
+  tags:
+    - bloqueo-horario-controller
+  operationId: createScheduleBlock
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestBloqueoHorario
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseBloqueoHorario
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Crear bloqueo
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

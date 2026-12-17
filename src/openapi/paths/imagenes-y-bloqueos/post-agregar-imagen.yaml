@@ -1,0 +1,25 @@
+post:
+  tags:
+    - imagen-local-controller
+  operationId: addLocalImage
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestImagenLocal
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseImagenLocal
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Agregar imagen
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

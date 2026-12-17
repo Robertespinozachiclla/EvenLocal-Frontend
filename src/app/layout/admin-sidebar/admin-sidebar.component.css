@@ -1,0 +1,56 @@
+.adm-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: #0f172a;
+  color: #cbd5e1;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: calc(100vh - 60px);
+}
+
+.adm-sidebar__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin: 0 0 8px 10px;
+  font-weight: 700;
+}
+
+.adm-item {
+  display: block;
+  text-decoration: none;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: background 0.15s ease;
+}
+
+.adm-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.adm-item.is-active {
+  background: #0f4c5c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .adm-sidebar {
+    position: fixed;
+    left: -260px;
+    top: 60px;
+    bottom: 0;
+    z-index: 35;
+    transition: left 0.2s ease;
+  }
+
+  .adm-sidebar.is-open {
+    left: 0;
+  }
+}

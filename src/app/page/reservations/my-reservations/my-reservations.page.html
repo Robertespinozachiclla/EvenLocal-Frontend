@@ -1,0 +1,62 @@
+<section class="panel-page reservations-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">Tu cuenta</p>
+      <h1>Mis reservas</h1>
+      <p class="panel-page__intro">Consulta tus solicitudes, coordina con el propietario y reporta el pago de las reservas aceptadas.</p>
+    </div>
+    <button type="button" class="panel-button" [disabled]="loading" (click)="loadReservations()">Actualizar reservas</button>
+  </header>
+
+  <p *ngIf="errorMessage" class="panel-notice panel-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="panel-notice panel-notice--success" role="status">{{ successMessage }}</p>
+  <p *ngIf="loading" class="panel-card panel-muted">Cargando tus reservas…</p>
+  <section class="panel-card" *ngIf="!loading && !reservations.length">
+    <h2>Aún no tienes reservas</h2>
+    <p class="panel-muted">Cuando reserves un local, podrás seguir su estado desde esta página.</p>
+    <a class="panel-button panel-button--primary reservations-link" routerLink="/">Explorar locales</a>
+  </section>
+
+  <div class="panel-list" *ngIf="!loading && reservations.length">
+    <article class="panel-list-item" *ngFor="let reservation of reservations">
+      <div class="panel-list-item__heading">
+        <div>
+          <p class="panel-page__eyebrow">Reserva {{ reservation.idReserva.slice(0, 8) }}</p>
+          <h2>{{ reservation.nombreLocal || ('Local ' + reservation.idLocal.slice(0, 8)) }}</h2>
+        </div>
+        <span class="panel-status"
+          [class.panel-status--warning]="reservation.estado === 'PENDIENTE' || reservation.estado === 'ACEPTADA'"
+          [class.panel-status--success]="reservation.estado === 'CONFIRMADA' || reservation.estado === 'COMPLETADA'"
+          [class.panel-status--danger]="reservation.estado === 'RECHAZADA' || reservation.estado === 'CANCELADA' || reservation.estado === 'EXPIRADA'">
+          {{ reservation.estado }}
+        </span>
+      </div>
+      <div class="reservation-details">
+        <p><strong>Desde:</strong> {{ reservation.fechaInicio | date:'medium' }}</p>
+        <p><strong>Hasta:</strong> {{ reservation.fechaFin | date:'medium' }}</p>
+        <p><strong>Personas:</strong> {{ reservation.cantidadPersonas }}</p>
+        <p><strong>Total:</strong> S/ {{ reservation.montoTotal }}</p>
+      </div>
+      <div class="panel-actions">
+      @if (whatsappLink(reservation); as enlace) {
+        <a class="panel-button" [href]="enlace" target="_blank" rel="noopener noreferrer">Coordinar por WhatsApp</a>
+      }
+      <button class="panel-button" type="button" [attr.aria-expanded]="paymentId === reservation.idReserva"
+        (click)="paymentId = paymentId === reservation.idReserva ? '' : reservation.idReserva">
+        {{ paymentId === reservation.idReserva ? 'Cerrar pago' : 'Ver pago' }}
+      </button>
+      <button
+        *ngIf="canCancel(reservation)"
+        type="button"
+        class="panel-button panel-button--danger"
+        [disabled]="cancellingId === reservation.idReserva"
+        (click)="cancel(reservation)">
+        {{ cancellingId === reservation.idReserva ? 'Cancelando…' : 'Cancelar reserva' }}
+      </button>
+      </div>
+      @if (paymentId === reservation.idReserva) {
+        <app-reservation-payment [reserva]="reservation" />
+      }
+    </article>
+  </div>
+</section>

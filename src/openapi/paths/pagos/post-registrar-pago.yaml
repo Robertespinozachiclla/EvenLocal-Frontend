@@ -1,0 +1,24 @@
+post:
+  tags:
+    - pago-controller
+  operationId: registerPayment
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestPago
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponsePago
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Registrar pago
+  security:
+    - bearerAuth: []

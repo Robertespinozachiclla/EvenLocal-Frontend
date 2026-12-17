@@ -1,0 +1,74 @@
+<section class="panel-page application-page">
+  <header class="panel-page__header">
+    <div>
+      <h1>Publicar un local</h1>
+      @if (auth.isCliente) {
+        <p class="panel-page__intro">Envía los datos de tu empresa. Podrás registrar locales cuando el administrador apruebe tu solicitud de propietario.</p>
+      }
+    </div>
+  </header>
+
+  @if (error) { <p class="panel-notice panel-notice--error" role="alert">{{ error }}</p> }
+
+  @if (auth.isPropietario) {
+    <section class="panel-card">
+      <h2>Tu cuenta de propietario está habilitada</h2>
+      <p>Desde Mis locales puedes registrar un espacio y enviarlo a revisión.</p>
+      <a class="panel-button panel-button--primary" routerLink="/panel/locales">Ir a Mis locales</a>
+    </section>
+  } @else if (loading && !loaded) {
+    <p role="status">Consultando tu solicitud…</p>
+  } @else if (!loaded) {
+    <button type="button" class="panel-button" (click)="load()">Volver a intentar</button>
+  } @else if (solicitud?.estado === 'PENDIENTE') {
+    <section class="panel-card">
+      <span class="panel-status panel-status--warning">Pendiente de revisión</span>
+      <h2>Solicitud enviada</h2>
+      <p>El administrador revisará los datos de {{ solicitud?.razonSocial }}. Puedes consultar el estado aquí.</p>
+      <button type="button" class="panel-button" [disabled]="loading" (click)="load()">Actualizar estado</button>
+    </section>
+  } @else if (solicitud?.estado === 'APROBADA') {
+    <section class="panel-card">
+      <h2>Solicitud aprobada</h2>
+      <button type="button" class="panel-button panel-button--primary" [disabled]="refreshing" (click)="refreshRole()">
+        {{ refreshing ? 'Actualizando perfil…' : 'Actualizar perfil' }}
+      </button>
+    </section>
+  } @else {
+    @if (solicitud?.estado === 'RECHAZADA') {
+      <div class="panel-notice panel-notice--error">
+        <strong>Solicitud rechazada</strong>
+        <p>{{ solicitud?.motivoRechazo }}</p>
+        <p>Corrige los datos y envía la solicitud otra vez.</p>
+      </div>
+    }
+    <section class="panel-card">
+      <h2>Datos de la empresa</h2>
+      <form class="panel-form-grid" #application="ngForm" (ngSubmit)="send()">
+        <label class="panel-field">Razón social
+          <input name="razonSocial" maxlength="150" autocomplete="organization" [(ngModel)]="form.razonSocial" required />
+        </label>
+        <label class="panel-field">RUC (11 dígitos)
+          <input name="ruc" maxlength="11" inputmode="numeric" pattern="[0-9]{11}" [(ngModel)]="form.ruc" required />
+        </label>
+        <label class="panel-field panel-field--wide">Dirección fiscal
+          <input name="direccionFiscal" maxlength="250" autocomplete="street-address" [(ngModel)]="form.direccionFiscal" required />
+        </label>
+        <label class="panel-field">Representante de la empresa
+          <input name="representante" maxlength="120" autocomplete="name" [(ngModel)]="form.representante" required />
+        </label>
+        <label class="panel-field">Correo de contacto
+          <input name="correoContacto" type="email" email maxlength="150" autocomplete="email" [(ngModel)]="form.correoContacto" required />
+        </label>
+        <label class="panel-field">Teléfono de contacto
+          <input name="telefonoContacto" type="tel" maxlength="25" autocomplete="tel" [(ngModel)]="form.telefonoContacto" required />
+        </label>
+        <div class="panel-field panel-field--wide">
+          <button type="submit" class="panel-button panel-button--primary" [disabled]="sending || application.invalid">
+            {{ sending ? 'Enviando…' : 'Enviar solicitud' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</section>

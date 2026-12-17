@@ -1,0 +1,25 @@
+post:
+  tags:
+    - local-controller
+  operationId: publishLocal
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestLocal
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseLocal
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Publicar local
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

@@ -1,1 +1,280 @@
-/* You can add global styles to this file, and also import other style files */
+.panel-page,
+.panel-page * {
+  box-sizing: border-box;
+}
+
+.panel-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  color: #23333a;
+}
+
+.panel-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.panel-page__eyebrow {
+  margin: 0 0 6px;
+  color: #a88240;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.panel-page h1 {
+  margin: 0 0 8px;
+  color: #15353e;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.panel-page__intro {
+  margin: 0;
+  color: #64747a;
+  line-height: 1.55;
+}
+
+.panel-card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e4ebed;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgb(15 76 92 / 5%);
+}
+
+.panel-card + .panel-card {
+  margin-top: 18px;
+}
+
+.panel-card h2,
+.panel-card h3 {
+  margin: 0 0 14px;
+  color: #15353e;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.panel-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.panel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #465a61;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.panel-field--wide {
+  grid-column: 1 / -1;
+}
+
+.panel-field input,
+.panel-field select,
+.panel-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  color: #253941;
+  background: #fff;
+  border: 1px solid #d6e0e2;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.panel-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.panel-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.panel-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #465a61;
+  font-size: 0.85rem;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.panel-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  color: #35535b;
+  background: #fff;
+  border: 1px solid #d6e0e2;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.panel-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.panel-button--primary {
+  color: #fff;
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+}
+
+.panel-button--primary:hover:not(:disabled) {
+  background: #0a3642;
+}
+
+.panel-button--danger {
+  color: #923f45;
+  border-color: #e6c6c8;
+}
+
+.panel-button--danger:hover:not(:disabled) {
+  background: #fff5f5;
+}
+
+.panel-notice {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+
+.panel-notice--error {
+  color: #8b3238;
+  background: #fff4f4;
+  border: 1px solid #f0cccc;
+}
+
+.panel-notice--success {
+  color: #245c45;
+  background: #effaf4;
+  border: 1px solid #ccebd8;
+}
+
+.panel-muted {
+  color: #708087;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.panel-status {
+  display: inline-flex;
+  padding: 5px 9px;
+  color: #53636a;
+  background: #f0f3f4;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.panel-status--success {
+  color: #246145;
+  background: #e6f5eb;
+}
+
+.panel-status--warning {
+  color: #7a5a17;
+  background: #fff4d8;
+}
+
+.panel-status--danger {
+  color: #923f45;
+  background: #fdebed;
+}
+
+.panel-list {
+  display: grid;
+  gap: 12px;
+}
+
+.panel-list-item {
+  padding: 16px;
+  border: 1px solid #e4ebed;
+  border-radius: 12px;
+}
+
+.panel-list-item__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-list-item p:last-child {
+  margin-bottom: 0;
+}
+
+.panel-link-card {
+  display: block;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e4ebed;
+  border-radius: 16px;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.panel-link-card:hover {
+  border-color: #0f4c5c;
+  transform: translateY(-2px);
+}
+
+.panel-link-card h2 {
+  margin: 0 0 8px;
+  color: #15353e;
+  font-size: 1.05rem;
+}
+
+.panel-link-card p {
+  margin: 0;
+  color: #64747a;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .panel-page__header {
+    flex-direction: column;
+  }
+
+  .panel-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-field--wide {
+    grid-column: auto;
+  }
+
+  .panel-card {
+    padding: 16px;
+  }
+}

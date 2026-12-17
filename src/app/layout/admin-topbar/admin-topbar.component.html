@@ -1,0 +1,11 @@
+<header class="adm-topbar">
+  <div class="adm-topbar__left">
+    <button type="button" class="adm-menu-btn" (click)="menu.toggleSidebar()">☰</button>
+    <span class="adm-topbar__title">Centro de Gestión · Reserva Espacios</span>
+  </div>
+  <div class="adm-topbar__right" *ngIf="auth.currentUser as user">
+    <a routerLink="/" class="adm-link">Ver catálogo público</a>
+    <span class="adm-badge">{{ user.nombre }} {{ user.apellido }} · {{ user.rol }}</span>
+    <button type="button" class="adm-logout" (click)="salir()">Cerrar sesión</button>
+  </div>
+</header>

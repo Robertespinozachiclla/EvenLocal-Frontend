@@ -1,0 +1,30 @@
+patch:
+  tags:
+    - local-controller
+  operationId: rejectLocalAdmin
+  parameters:
+    - name: idLocal
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: motivo
+      in: query
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseLocal
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Rechazar local
+  security:
+    - bearerAuth: []
+  description: Requiere el rol ADMINISTRADOR.

@@ -1,0 +1,62 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">Administración</p>
+      <h1>Aprobación de locales</h1>
+      <p class="panel-page__intro">Revisa los datos enviados por los propietarios. La lista se actualiza automáticamente cada 15 segundos.</p>
+    </div>
+    <span class="panel-status panel-status--warning">{{ locales.length }} pendientes</span>
+  </header>
+
+  <p *ngIf="errorMessage" class="panel-notice panel-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="panel-notice panel-notice--success" role="status">{{ successMessage }}</p>
+  <p *ngIf="loading && !initialLoadComplete" class="panel-card panel-muted">Cargando locales para revisión…</p>
+  <section class="panel-card" *ngIf="initialLoadComplete && !loading && !locales.length && !errorMessage">
+    <h2>Todo al día</h2>
+    <p class="panel-muted">No hay locales pendientes de aprobación.</p>
+  </section>
+
+  <div class="panel-list" *ngIf="locales.length">
+    <article class="panel-list-item" *ngFor="let local of locales; trackBy: trackLocal">
+      <div class="panel-review-layout">
+        <img
+          *ngIf="local.imagenes?.length"
+          class="panel-review-image"
+          [appPanelPhoto]="local.imagenes?.[0]?.urlImagen"
+          [alt]="'Imagen de ' + local.nombre"
+        />
+        <div class="panel-review-main">
+          <div class="panel-list-item__heading">
+            <div>
+              <p class="panel-page__eyebrow">Propietario · {{ local.idUsuario.slice(0, 8) }}</p>
+              <h2>{{ local.nombre }}</h2>
+            </div>
+            <span class="panel-status panel-status--warning">PENDIENTE</span>
+          </div>
+          <p>{{ local.direccion }}, {{ local.distrito }}, {{ local.ciudad }}</p>
+          <p class="panel-muted">{{ local.capacidad }} personas · S/ {{ local.precioPorHora }} por hora · {{ local.tipoReserva }}</p>
+          <p *ngIf="local.descripcion">{{ local.descripcion }}</p>
+          <p class="panel-muted">Servicios: {{ serviceNames(local) }}</p>
+          <div class="panel-field">
+            <label [for]="'reason-' + local.idLocal">Motivo de rechazo (obligatorio para rechazar)</label>
+            <textarea
+              [id]="'reason-' + local.idLocal"
+              [name]="'reason-' + local.idLocal"
+              [(ngModel)]="rejectionReasons[local.idLocal]"
+              maxlength="500"
+              placeholder="Indica qué debe corregir el propietario">
+            </textarea>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="panel-button panel-button--primary" [disabled]="processingId === local.idLocal" (click)="approve(local)">
+              Aprobar y publicar
+            </button>
+            <button type="button" class="panel-button panel-button--danger" [disabled]="processingId === local.idLocal" (click)="reject(local)">
+              Rechazar con motivo
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

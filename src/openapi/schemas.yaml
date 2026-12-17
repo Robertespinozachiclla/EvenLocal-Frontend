@@ -1,0 +1,631 @@
+RequestLocal:
+  type: object
+  properties:
+    whatsappReservas:
+      type: string
+      nullable: true
+      pattern: (?:\+?[1-9][0-9]{7,14})?
+    nombre:
+      type: string
+      maxLength: 120
+      minLength: 0
+    descripcion:
+      type: string
+      maxLength: 2000
+      minLength: 0
+      nullable: true
+    direccion:
+      type: string
+      minLength: 1
+    distrito:
+      type: string
+      minLength: 1
+    ciudad:
+      type: string
+      minLength: 1
+    latitud:
+      type: number
+      maximum: 90
+      minimum: -90
+      nullable: true
+    longitud:
+      type: number
+      maximum: 180
+      minimum: -180
+      nullable: true
+    capacidad:
+      type: integer
+      format: int32
+    precioPorHora:
+      type: number
+    tipoReserva:
+      type: string
+      minLength: 1
+    politicaCancelacion:
+      type: string
+      minLength: 1
+    idServicios:
+      type: array
+      items:
+        type: string
+      nullable: true
+  required:
+    - capacidad
+    - ciudad
+    - direccion
+    - distrito
+    - nombre
+    - politicaCancelacion
+    - precioPorHora
+    - tipoReserva
+Botella:
+  type: object
+  properties:
+    nombre:
+      type: string
+      maxLength: 120
+      minLength: 0
+    precio:
+      type: number
+      nullable: true
+  required:
+    - nombre
+FichaServicio:
+  type: object
+  properties:
+    categoria:
+      type: string
+      enum:
+        - CATERING
+        - BARRA
+        - COMPLEMENTO
+        - GENERAL
+    precioPorPersona:
+      type: number
+      nullable: true
+    duracionHoras:
+      type: number
+      nullable: true
+    secciones:
+      type: array
+      items:
+        $ref: '#/Seccion'
+      maxItems: 24
+      minItems: 0
+      nullable: true
+    botellas:
+      type: array
+      items:
+        $ref: '#/Botella'
+      maxItems: 40
+      minItems: 0
+      nullable: true
+  required:
+    - categoria
+ResponseImagenLocal:
+  type: object
+  properties:
+    idImagenLocal:
+      type: string
+    idLocal:
+      type: string
+    urlImagen:
+      type: string
+    orden:
+      type: integer
+      format: int32
+  required:
+    - idImagenLocal
+    - idLocal
+    - urlImagen
+    - orden
+ResponseLocal:
+  type: object
+  properties:
+    whatsappReservas:
+      type: string
+      nullable: true
+    idLocal:
+      type: string
+    idUsuario:
+      type: string
+    nombre:
+      type: string
+    descripcion:
+      type: string
+      nullable: true
+    direccion:
+      type: string
+    distrito:
+      type: string
+    ciudad:
+      type: string
+    latitud:
+      type: number
+      nullable: true
+    longitud:
+      type: number
+      nullable: true
+    capacidad:
+      type: integer
+      format: int32
+    precioPorHora:
+      type: number
+    tipoReserva:
+      type: string
+    politicaCancelacion:
+      type: string
+    motivoRechazo:
+      type: string
+      nullable: true
+    estado:
+      type: string
+    servicios:
+      type: array
+      items:
+        $ref: '#/ResponseServicio'
+    imagenes:
+      type: array
+      items:
+        $ref: '#/ResponseImagenLocal'
+  required:
+    - idLocal
+    - idUsuario
+    - nombre
+    - direccion
+    - distrito
+    - ciudad
+    - capacidad
+    - precioPorHora
+    - tipoReserva
+    - politicaCancelacion
+    - estado
+    - servicios
+    - imagenes
+ResponseServicio:
+  type: object
+  properties:
+    idServicio:
+      type: string
+    nombre:
+      type: string
+    descripcion:
+      type: string
+      nullable: true
+    ficha:
+      $ref: '#/FichaServicio'
+  required:
+    - idServicio
+    - nombre
+Seccion:
+  type: object
+  properties:
+    titulo:
+      type: string
+      maxLength: 90
+      minLength: 0
+    detalle:
+      type: string
+      maxLength: 1000
+      minLength: 0
+  required:
+    - detalle
+    - titulo
+RequestServicio:
+  type: object
+  properties:
+    nombre:
+      type: string
+      maxLength: 80
+      minLength: 0
+    descripcion:
+      type: string
+      maxLength: 255
+      minLength: 0
+      nullable: true
+    ficha:
+      $ref: '#/FichaServicio'
+  required:
+    - nombre
+RequestSolicitudPropietario:
+  type: object
+  properties:
+    razonSocial:
+      type: string
+      maxLength: 150
+      minLength: 0
+    ruc:
+      type: string
+      minLength: 1
+      pattern: '[0-9]{11}'
+    direccionFiscal:
+      type: string
+      maxLength: 250
+      minLength: 0
+    representante:
+      type: string
+      maxLength: 120
+      minLength: 0
+    correoContacto:
+      type: string
+      format: email
+      maxLength: 150
+      minLength: 0
+    telefonoContacto:
+      type: string
+      minLength: 1
+      pattern: '[+0-9 ()-]{7,25}'
+  required:
+    - correoContacto
+    - direccionFiscal
+    - razonSocial
+    - representante
+    - ruc
+    - telefonoContacto
+ResponseSolicitudPropietario:
+  type: object
+  properties:
+    idUsuario:
+      type: string
+    razonSocial:
+      type: string
+    ruc:
+      type: string
+    direccionFiscal:
+      type: string
+    representante:
+      type: string
+    correoContacto:
+      type: string
+    telefonoContacto:
+      type: string
+    estado:
+      type: string
+      enum:
+        - PENDIENTE
+        - APROBADA
+        - RECHAZADA
+    motivoRechazo:
+      type: string
+      nullable: true
+    fechaEnvio:
+      type: string
+      format: date-time
+    fechaRevision:
+      type: string
+      format: date-time
+      nullable: true
+  required:
+    - idUsuario
+    - razonSocial
+    - ruc
+    - direccionFiscal
+    - representante
+    - correoContacto
+    - telefonoContacto
+    - estado
+    - fechaEnvio
+RequestUsuario:
+  type: object
+  properties:
+    nombre:
+      type: string
+      maxLength: 80
+      minLength: 0
+    apellido:
+      type: string
+      maxLength: 80
+      minLength: 0
+    correo:
+      type: string
+      format: email
+      minLength: 1
+    contrasena:
+      type: string
+      maxLength: 72
+      minLength: 8
+    telefono:
+      type: string
+      maxLength: 20
+      minLength: 9
+      nullable: true
+  required:
+    - apellido
+    - contrasena
+    - correo
+    - nombre
+ResponseUsuario:
+  type: object
+  properties:
+    idUsuario:
+      type: string
+    nombre:
+      type: string
+    apellido:
+      type: string
+    correo:
+      type: string
+    telefono:
+      type: string
+      nullable: true
+    rol:
+      type: string
+    activo:
+      type: boolean
+  required:
+    - idUsuario
+    - nombre
+    - apellido
+    - correo
+    - rol
+    - activo
+RequestLogin:
+  type: object
+  properties:
+    correo:
+      type: string
+      format: email
+      minLength: 1
+    contrasena:
+      type: string
+      minLength: 1
+  required:
+    - contrasena
+    - correo
+ResponseLogin:
+  type: object
+  properties:
+    token:
+      type: string
+    usuario:
+      $ref: '#/ResponseUsuario'
+  required:
+    - token
+    - usuario
+RequestReserva:
+  type: object
+  properties:
+    idLocal:
+      type: string
+      minLength: 1
+    fechaInicio:
+      type: string
+      format: date-time
+    fechaFin:
+      type: string
+      format: date-time
+    cantidadPersonas:
+      type: integer
+      format: int32
+  required:
+    - cantidadPersonas
+    - fechaFin
+    - fechaInicio
+    - idLocal
+ResponseReserva:
+  type: object
+  properties:
+    nombreLocal:
+      type: string
+      nullable: true
+    whatsappPropietario:
+      type: string
+      nullable: true
+    idReserva:
+      type: string
+    idUsuario:
+      type: string
+    idLocal:
+      type: string
+    fechaInicio:
+      type: string
+      format: date-time
+    fechaFin:
+      type: string
+      format: date-time
+    cantidadPersonas:
+      type: integer
+      format: int32
+    precioPorHora:
+      type: number
+    montoTotal:
+      type: number
+    fechaExpiracion:
+      type: string
+      format: date-time
+    estado:
+      type: string
+  required:
+    - idReserva
+    - idUsuario
+    - idLocal
+    - fechaInicio
+    - fechaFin
+    - cantidadPersonas
+    - precioPorHora
+    - montoTotal
+    - fechaExpiracion
+    - estado
+RequestResena:
+  type: object
+  properties:
+    idReserva:
+      type: string
+      minLength: 1
+    calificacion:
+      type: integer
+      format: int32
+      maximum: 5
+      minimum: 1
+    comentario:
+      type: string
+      maxLength: 1000
+      minLength: 0
+      nullable: true
+  required:
+    - calificacion
+    - idReserva
+ResponseResena:
+  type: object
+  properties:
+    idResena:
+      type: string
+    idReserva:
+      type: string
+    calificacion:
+      type: integer
+      format: int32
+    comentario:
+      type: string
+      nullable: true
+    respuesta:
+      type: string
+      nullable: true
+    visible:
+      type: boolean
+  required:
+    - idResena
+    - idReserva
+    - calificacion
+    - visible
+RequestImagenLocal:
+  type: object
+  properties:
+    idLocal:
+      type: string
+      minLength: 1
+    urlImagen:
+      type: string
+      maxLength: 500
+      minLength: 0
+    orden:
+      type: integer
+      format: int32
+      nullable: true
+  required:
+    - idLocal
+    - urlImagen
+RequestBloqueoHorario:
+  type: object
+  properties:
+    idLocal:
+      type: string
+      minLength: 1
+    fechaInicio:
+      type: string
+      format: date-time
+    fechaFin:
+      type: string
+      format: date-time
+    motivo:
+      type: string
+      maxLength: 255
+      minLength: 0
+      nullable: true
+  required:
+    - fechaFin
+    - fechaInicio
+    - idLocal
+ResponseBloqueoHorario:
+  type: object
+  properties:
+    idBloqueoHorario:
+      type: string
+    idLocal:
+      type: string
+    fechaInicio:
+      type: string
+      format: date-time
+    fechaFin:
+      type: string
+      format: date-time
+    motivo:
+      type: string
+      nullable: true
+  required:
+    - idBloqueoHorario
+    - idLocal
+    - fechaInicio
+    - fechaFin
+RequestPago:
+  type: object
+  properties:
+    idReserva:
+      type: string
+      minLength: 1
+    metodo:
+      type: string
+      minLength: 1
+    referenciaTransaccion:
+      type: string
+      maxLength: 100
+      minLength: 0
+      nullable: true
+  required:
+    - idReserva
+    - metodo
+ResponsePago:
+  type: object
+  properties:
+    idPago:
+      type: string
+    idReserva:
+      type: string
+    monto:
+      type: number
+    metodo:
+      type: string
+    referenciaTransaccion:
+      type: string
+      nullable: true
+    fechaPago:
+      type: string
+      format: date-time
+      nullable: true
+    estado:
+      type: string
+  required:
+    - idPago
+    - idReserva
+    - monto
+    - metodo
+    - estado
+RequestRevisionPropietario:
+  type: object
+  properties:
+    aprobar:
+      type: boolean
+    fechaEnvio:
+      type: string
+      format: date-time
+    motivo:
+      type: string
+      maxLength: 500
+      minLength: 0
+      nullable: true
+  required:
+    - aprobar
+    - fechaEnvio
+HorarioOcupado:
+  type: object
+  properties:
+    fechaInicio:
+      type: string
+      format: date-time
+    fechaFin:
+      type: string
+      format: date-time
+  required:
+    - fechaInicio
+    - fechaFin
+LocalPopular:
+  type: object
+  properties:
+    local:
+      $ref: '#/ResponseLocal'
+    reservas:
+      type: integer
+      format: int64
+  required:
+    - local
+    - reservas

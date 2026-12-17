@@ -1,0 +1,32 @@
+.payment-card h2 {
+  margin: 0;
+  color: #15353e;
+  font-size: 1.35rem;
+}
+
+.payment-data {
+  display: grid;
+  gap: 11px;
+  margin: 18px 0;
+}
+
+.payment-data div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.payment-data dt {
+  color: #718087;
+  font-size: 0.82rem;
+}
+
+.payment-data dd {
+  max-width: 65%;
+  margin: 0;
+  color: #283f47;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

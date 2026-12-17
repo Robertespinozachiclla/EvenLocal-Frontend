@@ -1,0 +1,43 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <h1>Solicitudes de propietarios</h1>
+      <p class="panel-page__intro">Revisa los datos de la empresa antes de habilitar a un cliente para que publique locales.</p>
+    </div>
+    <button class="panel-button" type="button" [disabled]="loading || !!processing" (click)="load()">Actualizar lista</button>
+  </header>
+  @if (listError) { <p class="panel-notice panel-notice--error" role="alert">{{ listError }}</p> }
+  @if (error) { <p class="panel-notice panel-notice--error" role="alert">{{ error }}</p> }
+  @if (message) { <p class="panel-notice panel-notice--success" role="status">{{ message }}</p> }
+  @if (loading && !loaded) { <p role="status">Cargando solicitudes…</p> }
+  @if (loaded && !solicitudes.length && !listError) {
+    <p class="panel-card">No hay solicitudes pendientes.</p>
+  }
+  <div class="panel-list">
+    @for (solicitud of solicitudes; track solicitud.idUsuario) {
+      <article class="panel-card">
+        <div class="panel-list-item__heading">
+          <h2>{{ solicitud.razonSocial }}</h2>
+          <span class="panel-status panel-status--warning">Pendiente</span>
+        </div>
+        <dl class="empresa-datos">
+          <div><dt>RUC</dt><dd>{{ solicitud.ruc }}</dd></div>
+          <div><dt>Dirección fiscal</dt><dd>{{ solicitud.direccionFiscal }}</dd></div>
+          <div><dt>Representante</dt><dd>{{ solicitud.representante }}</dd></div>
+          <div><dt>Correo</dt><dd>{{ solicitud.correoContacto }}</dd></div>
+          <div><dt>Teléfono</dt><dd>{{ solicitud.telefonoContacto }}</dd></div>
+          <div><dt>Enviada</dt><dd>{{ solicitud.fechaEnvio | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+        </dl>
+        <label class="panel-field">Motivo del rechazo
+          <textarea rows="2" maxlength="500" [(ngModel)]="motivos[solicitud.idUsuario]" placeholder="Explica qué datos debe corregir."></textarea>
+        </label>
+        <div class="panel-actions">
+          <button class="panel-button panel-button--primary" type="button" [disabled]="loading || !!processing"
+            (click)="review(solicitud, true)">Aprobar propietario</button>
+          <button class="panel-button panel-button--danger" type="button" [disabled]="loading || !!processing"
+            (click)="review(solicitud, false)">Rechazar solicitud</button>
+        </div>
+      </article>
+    }
+  </div>
+</section>

@@ -1,0 +1,31 @@
+patch:
+  tags:
+    - solicitud-propietario-controller
+  operationId: reviewOwnerApplication
+  parameters:
+    - name: idUsuario
+      in: path
+      required: true
+      schema:
+        type: string
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestRevisionPropietario
+    required: true
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseSolicitudPropietario
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Revisar solicitud de propietario
+  security:
+    - bearerAuth: []
+  description: Requiere el rol ADMINISTRADOR.

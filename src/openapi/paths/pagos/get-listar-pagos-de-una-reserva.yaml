@@ -1,0 +1,26 @@
+get:
+  tags:
+    - pago-controller
+  operationId: listPaymentsForReservation
+  parameters:
+    - name: idReserva
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponsePago
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Listar pagos de una reserva
+  security:
+    - bearerAuth: []

@@ -1,0 +1,30 @@
+<aside class="adm-sidebar" [class.is-open]="menu.sidebarOpen$ | async">
+  <div class="adm-sidebar__section" *ngIf="auth.isPropietario">
+    <p class="adm-sidebar__label">Propietario</p>
+    <a routerLink="/panel/locales" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Mis locales y bloqueos
+    </a>
+    <a routerLink="/panel/reservas" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Reservas recibidas
+    </a>
+    <a routerLink="/panel/locales" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Publicar nuevo local
+    </a>
+  </div>
+
+  <div class="adm-sidebar__section" *ngIf="auth.isAdmin">
+    <p class="adm-sidebar__label">Administración</p>
+    <a routerLink="/panel/solicitudes-propietario" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Solicitudes de propietarios
+    </a>
+    <a routerLink="/panel/locales-pendientes" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Aprobación de locales
+    </a>
+    <a routerLink="/panel/pagos-pendientes" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Verificación de pagos
+    </a>
+    <a routerLink="/panel/servicios" routerLinkActive="is-active" class="adm-item" (click)="menu.toggleSidebar(false)">
+      Catálogo de servicios
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,21 @@
+get:
+  tags:
+    - resena-controller
+  operationId: listLocalReviews
+  parameters:
+    - name: idLocal
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponseResena
+  summary: Listar reseñas públicas
+  security: []

@@ -1,0 +1,42 @@
+get:
+  tags:
+    - local-controller
+  operationId: searchPublicLocals
+  parameters:
+    - name: texto
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: ciudad
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: distrito
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: personas
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+    - name: precioMaximo
+      in: query
+      required: false
+      schema:
+        type: number
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponseLocal
+  summary: Buscar locales públicos
+  security: []

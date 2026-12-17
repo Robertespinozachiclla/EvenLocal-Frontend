@@ -1,0 +1,15 @@
+get:
+  tags:
+    - servicio-controller
+  operationId: listPublicServices
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponseServicio
+  summary: Listar servicios públicos
+  security: []

@@ -1,0 +1,24 @@
+post:
+  tags:
+    - reserva-controller
+  operationId: createReservation
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestReserva
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseReserva
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Crear reserva
+  security:
+    - bearerAuth: []

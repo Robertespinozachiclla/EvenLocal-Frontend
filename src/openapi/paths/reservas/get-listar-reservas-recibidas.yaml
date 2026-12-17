@@ -1,0 +1,21 @@
+get:
+  tags:
+    - reserva-controller
+  operationId: listOwnerReservations
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../schemas.yaml#/ResponseReserva
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Listar reservas recibidas
+  security:
+    - bearerAuth: []
+  description: Requiere el rol PROPIETARIO.

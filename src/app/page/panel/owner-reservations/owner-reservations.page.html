@@ -1,0 +1,54 @@
+<section class="panel-page">
+  <header class="panel-page__header">
+    <div>
+      <p class="panel-page__eyebrow">Propietario</p>
+      <h1>Reservas recibidas</h1>
+      <p class="panel-page__intro">Revisa las solicitudes para tus locales y responde antes de que expire cada una.</p>
+    </div>
+    <span class="panel-status panel-status--warning">{{ pendingCount }} pendientes</span>
+  </header>
+
+  <p *ngIf="errorMessage" class="panel-notice panel-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="localErrorMessage" class="panel-notice panel-notice--error" role="alert">{{ localErrorMessage }}</p>
+  <p *ngIf="successMessage" class="panel-notice panel-notice--success" role="status">{{ successMessage }}</p>
+  <p *ngIf="loading" class="panel-card panel-muted">Cargando reservas recibidas…</p>
+  <section class="panel-card" *ngIf="!loading && !reservations.length">
+    <h2>Sin reservas todavía</h2>
+    <p class="panel-muted">Cuando un cliente solicite uno de tus locales, aparecerá aquí.</p>
+  </section>
+
+  <div class="panel-list" *ngIf="!loading && reservations.length">
+    <article class="panel-list-item" *ngFor="let reservation of reservations">
+      <div class="panel-list-item__heading">
+        <div>
+          <p class="panel-page__eyebrow">{{ getLocalName(reservation.idLocal) }}</p>
+          <h2>Reserva {{ reservation.idReserva.slice(0, 8) }}</h2>
+        </div>
+        <span class="panel-status"
+          [class.panel-status--warning]="reservation.estado === 'PENDIENTE'"
+          [class.panel-status--success]="reservation.estado === 'ACEPTADA' || reservation.estado === 'CONFIRMADA' || reservation.estado === 'COMPLETADA'"
+          [class.panel-status--danger]="reservation.estado === 'RECHAZADA' || reservation.estado === 'CANCELADA' || reservation.estado === 'EXPIRADA'">
+          {{ reservation.estado }}
+        </span>
+      </div>
+      <div class="reservation-details">
+        <p><strong>Desde:</strong> {{ reservation.fechaInicio | date:'medium' }}</p>
+        <p><strong>Hasta:</strong> {{ reservation.fechaFin | date:'medium' }}</p>
+        <p><strong>Personas:</strong> {{ reservation.cantidadPersonas }}</p>
+        <p><strong>Total:</strong> S/ {{ reservation.montoTotal }}</p>
+        <p><strong>Cliente:</strong> {{ reservation.idUsuario.slice(0, 8) }}</p>
+      </div>
+      <p *ngIf="reservation.estado === 'PENDIENTE'" class="panel-muted">
+        Responder antes de {{ reservation.fechaExpiracion | date:'medium' }}.
+      </p>
+      <div class="panel-actions" *ngIf="canReview(reservation)">
+        <button class="panel-button panel-button--primary" type="button" [disabled]="processingId === reservation.idReserva" (click)="accept(reservation)">
+          Aceptar solicitud
+        </button>
+        <button class="panel-button panel-button--danger" type="button" [disabled]="processingId === reservation.idReserva" (click)="reject(reservation)">
+          Rechazar
+        </button>
+      </div>
+    </article>
+  </div>
+</section>

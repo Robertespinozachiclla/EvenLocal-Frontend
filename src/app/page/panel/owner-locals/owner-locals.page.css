@@ -1,0 +1,120 @@
+.panel-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel-card__heading h2 {
+  margin-bottom: 0;
+}
+
+.panel-local-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 12px;
+}
+
+.panel-local-card {
+  padding: 15px;
+  background: #fff;
+  border: 1px solid #e4ebed;
+  border-radius: 12px;
+}
+
+.panel-local-card.is-selected {
+  border-color: #0f4c5c;
+  box-shadow: 0 0 0 2px rgb(15 76 92 / 8%);
+}
+
+.panel-local-card__select {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  color: #15353e;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.panel-local-card p {
+  margin: 10px 0 0;
+  color: #687981;
+  font-size: 0.82rem;
+}
+
+.panel-local-card__rejection {
+  color: #923f45 !important;
+}
+
+.panel-image-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-image {
+  width: min(220px, 100%);
+  margin: 0;
+}
+
+.panel-image img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  margin-bottom: 7px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.panel-image-add {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.panel-image-add .panel-field {
+  flex: 1;
+}
+
+.panel-block-list {
+  margin-top: 18px;
+}
+
+.panel-block-list .panel-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-block-list .panel-list-item p {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 640px) {
+  .panel-image-add,
+  .panel-block-list .panel-list-item {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+.panel-photo-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: #465a61;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.local-service-option { min-width: 0; padding: 8px; border: 1px solid #e1ebec; border-radius: 10px; }
+.local-service-option:has(.local-service-option__fields) { flex: 1 0 100%; }
+.local-service-option__fields { padding: 6px 8px; }

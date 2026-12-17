@@ -1,0 +1,19 @@
+post:
+  tags:
+    - login-controller
+  operationId: loginUser
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestLogin
+    required: true
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseLogin
+  summary: Iniciar sesión
+  security: []

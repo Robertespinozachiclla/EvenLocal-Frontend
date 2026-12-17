@@ -1,0 +1,25 @@
+post:
+  tags:
+    - servicio-controller
+  operationId: registerServiceAdmin
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas.yaml#/RequestServicio
+    required: true
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas.yaml#/ResponseServicio
+    '401':
+      description: Token ausente, inválido o expirado.
+    '403':
+      description: Permisos insuficientes para realizar la operación.
+  summary: Crear servicio
+  security:
+    - bearerAuth: []
+  description: Requiere el rol ADMINISTRADOR.
